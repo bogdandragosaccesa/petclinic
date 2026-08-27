@@ -2,9 +2,21 @@ import { Injectable } from '@angular/core';
 import { Owner } from './owner';
 import { Observable } from 'rxjs';
 import { environment } from '../../environments/environment';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { catchError } from 'rxjs/operators';
 import { HandleError, HttpErrorHandler } from '../error.service';
+import { components } from '../generated/api-types';
+
+export type OwnerPage = Omit<components['schemas']['OwnerPageDto'], 'content'> & {
+  content: Owner[];
+};
+
+export interface OwnerPageRequest {
+  lastName?: string;
+  page: number;
+  size: number;
+  sort?: string;
+}
 
 @Injectable()
 export class OwnerService {
@@ -23,6 +35,22 @@ export class OwnerService {
     return this.http
       .get<Owner[]>(this.entityUrl)
       .pipe(catchError(this.handlerError('getOwners', [])));
+  }
+
+  getOwnerPage(request: OwnerPageRequest): Observable<OwnerPage> {
+    let params = new HttpParams()
+      .set('page', request.page)
+      .set('size', request.size);
+    if (request.lastName) {
+      params = params.set('lastName', request.lastName);
+    }
+    if (request.sort) {
+      params = params.set('sort', request.sort);
+    }
+    const emptyPage: OwnerPage = {content: [], totalElements: 0, totalPages: 0, number: 0, size: request.size};
+    return this.http
+      .get<OwnerPage>(this.entityUrl, {params})
+      .pipe(catchError(this.handlerError('getOwnerPage', emptyPage)));
   }
 
   getOwnerById(ownerId: number): Observable<Owner> {
