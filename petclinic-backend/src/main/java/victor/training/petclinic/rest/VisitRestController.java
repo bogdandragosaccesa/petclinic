@@ -1,13 +1,13 @@
 package victor.training.petclinic.rest;
 
 import io.opentelemetry.instrumentation.annotations.WithSpan;
-import io.swagger.v3.oas.annotations.media.ArraySchema;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.ExampleObject;
-import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import victor.training.petclinic.mapper.VisitMapper;
 import victor.training.petclinic.domain.Visit;
@@ -19,8 +19,6 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("/api/visits")
 @RequiredArgsConstructor
@@ -30,13 +28,10 @@ public class VisitRestController {
     private final VisitMapper visitMapper;
 
     @GetMapping
-    @ApiResponse(responseCode = "200", description = "OK",
-            content = @Content(mediaType = "application/json",
-                    array = @ArraySchema(schema = @Schema(implementation = VisitDto.class)),
-                    examples = @ExampleObject(name = "sample", value = ApiExamples.VISITS)))
-    public List<VisitDto> listVisits() {
-        List<Visit> visits = visitRepository.findAllWithPetAndOwner();
-        return visitMapper.toVisitsDto(visits);
+    public Page<VisitDto> listVisits(@ParameterObject @PageableDefault(size = 10, sort = {"date", "id"},
+            direction = Sort.Direction.DESC) Pageable pageable) {
+        Page<Visit> visits = visitRepository.findAllWithPetAndOwner(pageable);
+        return visits.map(visitMapper::toVisitDto);
     }
 
     @GetMapping("{visitId}")

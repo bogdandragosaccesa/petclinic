@@ -105,13 +105,13 @@ public class VisitTest {
 
     @Test
     void getAll() throws Exception {
-        String responseJson = mockMvc.perform(get("/api/visits"))
+        String responseJson = mockMvc.perform(get("/api/visits").param("size", "1000"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType("application/json"))
                 .andReturn()
                 .getResponse()
                 .getContentAsString();
-        VisitDto[] visits = mapper.readValue(responseJson, VisitDto[].class);
+        VisitDto[] visits = extractContent(responseJson);
 
         assertThat(visits)
                 .extracting(VisitDto::getId, VisitDto::getDescription)
@@ -120,13 +120,13 @@ public class VisitTest {
 
     @Test
     void getAll_returnsEnrichedFields() throws Exception {
-        String responseJson = mockMvc.perform(get("/api/visits"))
+        String responseJson = mockMvc.perform(get("/api/visits").param("size", "1000"))
                 .andExpect(status().isOk())
                 .andExpect(content().contentType("application/json"))
                 .andReturn()
                 .getResponse()
                 .getContentAsString();
-        VisitDto[] visits = mapper.readValue(responseJson, VisitDto[].class);
+        VisitDto[] visits = extractContent(responseJson);
 
         VisitDto created = Arrays.stream(visits)
                 .filter(v -> v.getId() == visitId)
@@ -141,6 +141,73 @@ public class VisitTest {
         assertThat(created.getOwnerId()).isEqualTo(owner.getId());
         assertThat(created.getOwnerFirstName()).isEqualTo(owner.getFirstName());
         assertThat(created.getOwnerLastName()).isEqualTo(owner.getLastName());
+    }
+
+    @Test
+    void getAll_defaultsToPageSizeTen() throws Exception {
+        long baselineTotal = totalElements();
+
+        for (int i = 0; i < 15; i++) {
+            Visit visit = new Visit();
+            visit.setDate(LocalDate.now());
+            visit.setDescription("extra visit " + i);
+            petRepository.findById(petId).orElseThrow().addVisit(visit);
+            visitRepository.save(visit);
+        }
+
+        String responseJson = mockMvc.perform(get("/api/visits"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        var json = mapper.readTree(responseJson);
+
+        assertThat(json.get("content")).hasSize(10);
+        assertThat(json.get("size").asInt()).isEqualTo(10);
+        assertThat(json.get("number").asInt()).isEqualTo(0);
+        assertThat(json.get("totalElements").asLong()).isEqualTo(baselineTotal + 15);
+    }
+
+    @Test
+    void getAll_secondPage_disablesNothingButReturnsRemainder() throws Exception {
+        long baselineTotal = totalElements();
+
+        // Pad up to an exact multiple of the page size, then add a known remainder,
+        // so the second page's element count is deterministic regardless of seed data size.
+        long padding = (10 - (baselineTotal % 10)) % 10;
+        for (int i = 0; i < padding + 16; i++) {
+            Visit visit = new Visit();
+            visit.setDate(LocalDate.now());
+            visit.setDescription("extra visit " + i);
+            petRepository.findById(petId).orElseThrow().addVisit(visit);
+            visitRepository.save(visit);
+        }
+        long expectedTotal = baselineTotal + padding + 16;
+
+        String responseJson = mockMvc.perform(get("/api/visits").param("page", "1").param("size", "10"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        var json = mapper.readTree(responseJson);
+
+        assertThat(json.get("content")).hasSize(10);
+        assertThat(json.get("number").asInt()).isEqualTo(1);
+        assertThat(json.get("totalElements").asLong()).isEqualTo(expectedTotal);
+    }
+
+    private long totalElements() throws Exception {
+        String responseJson = mockMvc.perform(get("/api/visits").param("size", "1"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        return mapper.readTree(responseJson).get("totalElements").asLong();
+    }
+
+    private VisitDto[] extractContent(String responseJson) throws Exception {
+        var json = mapper.readTree(responseJson);
+        return mapper.treeToValue(json.get("content"), VisitDto[].class);
     }
 
     @Test
