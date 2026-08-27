@@ -168,6 +168,65 @@ public class OwnerTest {
     }
 
     @Test
+    void search_matchesAddress_caseInsensitive_contains() throws Exception {
+        Owner owner2 = TestData.anOwner();
+        owner2.setAddress("42 Baker Street");
+        int owner2Id = ownerRepository.save(owner2).getId();
+
+        List<OwnerDto> owners = search("/api/owners?lastName=baker");
+
+        assertThat(owners)
+                .extracting(OwnerDto::getId)
+                .contains(owner2Id);
+    }
+
+    @Test
+    void search_matchesCity_caseInsensitive_contains() throws Exception {
+        Owner owner2 = TestData.anOwner();
+        owner2.setCity("Springfield");
+        int owner2Id = ownerRepository.save(owner2).getId();
+
+        List<OwnerDto> owners = search("/api/owners?lastName=SPRING");
+
+        assertThat(owners)
+                .extracting(OwnerDto::getId)
+                .contains(owner2Id);
+    }
+
+    @Test
+    void search_matchesTelephone_contains() throws Exception {
+        Owner owner2 = TestData.anOwner();
+        owner2.setTelephone("5551234567");
+        int owner2Id = ownerRepository.save(owner2).getId();
+
+        List<OwnerDto> owners = search("/api/owners?lastName=1234");
+
+        assertThat(owners)
+                .extracting(OwnerDto::getId)
+                .contains(owner2Id);
+    }
+
+    @Test
+    void search_matchesFirstName_caseInsensitive_contains() throws Exception {
+        Owner owner2 = TestData.anOwner();
+        owner2.setFirstName("Zbigniew");
+        int owner2Id = ownerRepository.save(owner2).getId();
+
+        List<OwnerDto> owners = search("/api/owners?lastName=BIGNIE");
+
+        assertThat(owners)
+                .extracting(OwnerDto::getId)
+                .contains(owner2Id);
+    }
+
+    @Test
+    void search_doesNotMatchUnrelatedTerm() throws Exception {
+        List<OwnerDto> results = search("/api/owners?lastName=zzz-not-anywhere-zzz");
+
+        assertThat(results).isEmpty();
+    }
+
+    @Test
     void update_ok() throws Exception {
         OwnerDto existing = callGet(ownerId);
         existing.setFirstName("GeorgeI");
