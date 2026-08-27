@@ -2,6 +2,7 @@ package victor.training.petclinic.rest;
 
 import victor.training.petclinic.domain.Owner;
 import victor.training.petclinic.domain.Pet;
+import victor.training.petclinic.domain.Vet;
 
 public class TestData {
     public static Owner anOwner() {
@@ -18,5 +19,12 @@ public class TestData {
                 //            .setId(1)
                 .setName("Leo")
                 .setBirthDate(PetTest.BIRTH_DATE);
+    }
+
+    public static Vet aVet() {
+        Vet vet = new Vet();
+        vet.setFirstName("James");
+        vet.setLastName("Carter");
+        return vet;
     }
 }

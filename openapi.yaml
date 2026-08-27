@@ -1934,6 +1934,18 @@ components:
           type: string
           description: Name of the pet (server-populated).
           readOnly: true
+        vetId:
+          type: integer
+          format: int32
+          description: The ID of the vet who attended this consultation. Required
+            on create/update; may be absent on legacy visits recorded before this
+            field existed.
+          example: 1
+          minimum: 0
+        vetName:
+          type: string
+          description: Name of the vet (server-populated).
+          readOnly: true
       required:
       - description
       - id
@@ -1952,5 +1964,12 @@ components:
           example: rabies shot
           maxLength: 255
           minLength: 1
+        vetId:
+          type: integer
+          format: int32
+          description: The ID of the vet who attended this consultation.
+          example: 1
+          minimum: 0
       required:
       - description
+      - vetId
