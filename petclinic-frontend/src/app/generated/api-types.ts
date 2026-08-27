@@ -87,6 +87,10 @@ export interface paths {
     put: operations["updateVet"];
     delete: operations["deleteVet"];
   };
+  "/api/vets/{vetId}/ratings": {
+    get: operations["listRatings"];
+    post: operations["addRating"];
+  };
   "/api/visits": {
     get: operations["listVisits"];
     post: operations["addVisit"];
@@ -290,6 +294,12 @@ export interface components {
     };
     VetDto: {
       /**
+       * Format: double
+       * @description Average star rating across all reviews (server-populated); null if unrated.
+       * @example 4.5
+       */
+      avgRating?: number;
+      /**
        * @description The first name of the vet.
        * @example James
        */
@@ -305,8 +315,43 @@ export interface components {
        * @example Carter
        */
       lastName: string;
+      /**
+       * Format: int64
+       * @description Number of ratings submitted for this vet (server-populated).
+       * @example 3
+       */
+      ratingCount?: number;
       /** @description The specialties of the vet. */
       specialties: components["schemas"]["SpecialtyDto"][];
+    };
+    VetRatingDto: {
+      /**
+       * @description Name of the reviewer.
+       * @example Betty Davis
+       */
+      authorName: string;
+      /**
+       * Format: date-time
+       * @description When the rating was submitted (server-populated).
+       */
+      createdDate?: string;
+      /**
+       * Format: int32
+       * @description The ID of the rating.
+       * @example 1
+       */
+      id: number;
+      /**
+       * Format: int32
+       * @description The star rating, from 1 to 5.
+       * @example 5
+       */
+      stars: number;
+      /**
+       * @description Free-text feedback for the vet.
+       * @example Great with anxious dogs.
+       */
+      text?: string;
     };
     VisitDto: {
       /**
@@ -1543,6 +1588,75 @@ export interface operations {
     parameters: {
       path: {
         vetId: number;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        content: never;
+      };
+      /** @description Bad Request */
+      400: {
+        content: {
+          "*/*": components["schemas"]["ProblemDetail"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        content: {
+          "*/*": string;
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        content: {
+          "*/*": components["schemas"]["ProblemDetail"];
+        };
+      };
+    };
+  };
+  listRatings: {
+    parameters: {
+      path: {
+        vetId: number;
+      };
+    };
+    responses: {
+      /** @description OK */
+      200: {
+        content: {
+          "*/*": components["schemas"]["VetRatingDto"][];
+        };
+      };
+      /** @description Bad Request */
+      400: {
+        content: {
+          "*/*": components["schemas"]["ProblemDetail"];
+        };
+      };
+      /** @description Not Found */
+      404: {
+        content: {
+          "*/*": string;
+        };
+      };
+      /** @description Internal Server Error */
+      500: {
+        content: {
+          "*/*": components["schemas"]["ProblemDetail"];
+        };
+      };
+    };
+  };
+  addRating: {
+    parameters: {
+      path: {
+        vetId: number;
+      };
+    };
+    requestBody: {
+      content: {
+        "application/json": components["schemas"]["VetRatingDto"];
       };
     };
     responses: {

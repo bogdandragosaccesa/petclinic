@@ -6,15 +6,20 @@ import io.swagger.v3.oas.annotations.media.ExampleObject;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.transaction.Transactional;
+import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import victor.training.petclinic.mapper.VetRatingMapper;
 import victor.training.petclinic.mapper.SpecialtyMapper;
 import victor.training.petclinic.mapper.VetMapper;
 import victor.training.petclinic.domain.Specialty;
 import victor.training.petclinic.domain.Vet;
+import victor.training.petclinic.domain.VetRating;
 import victor.training.petclinic.repository.SpecialtyRepository;
 import victor.training.petclinic.repository.VetRepository;
+import victor.training.petclinic.repository.VetRatingRepository;
 import victor.training.petclinic.rest.dto.VetDto;
+import victor.training.petclinic.rest.dto.VetRatingDto;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -35,6 +40,8 @@ public class VetRestController {
     private final SpecialtyMapper specialtyMapper;
     private final VetRepository vetRepository;
     private final SpecialtyRepository specialtyRepository;
+    private final VetRatingRepository vetRatingRepository;
+    private final VetRatingMapper vetRatingMapper;
 
     @GetMapping
     @ApiResponse(responseCode = "200", description = "OK",
@@ -43,13 +50,41 @@ public class VetRestController {
                     examples = @ExampleObject(name = "sample", value = ApiExamples.VETS)))
     public List<VetDto> listVets() {
         List<Vet> allVets = vetRepository.findAll();
-        return vetMapper.toVetDtos(allVets);
+        List<VetDto> vetDtos = vetMapper.toVetDtos(allVets);
+        vetDtos.forEach(this::withRatingSummary);
+        return vetDtos;
     }
 
     @GetMapping("{vetId}")
     public VetDto getVet(@PathVariable int vetId) {
         Vet vet = vetRepository.findById(vetId).orElseThrow();
-        return vetMapper.toVetDto(vet);
+        return withRatingSummary(vetMapper.toVetDto(vet));
+    }
+
+    private VetDto withRatingSummary(VetDto vetDto) {
+        vetDto.setAvgRating(vetRatingRepository.findAverageStarsByVetId(vetDto.getId()));
+        vetDto.setRatingCount(vetRatingRepository.countByVetId(vetDto.getId()));
+        return vetDto;
+    }
+
+    @GetMapping("{vetId}/ratings")
+    @PreAuthorize("permitAll()")
+    public List<VetRatingDto> listRatings(@PathVariable int vetId) {
+        List<VetRating> ratings = vetRatingRepository.findByVetId(vetId);
+        return vetRatingMapper.toVetRatingDtos(ratings);
+    }
+
+    @PostMapping("{vetId}/ratings")
+    @PreAuthorize("permitAll()")
+    public ResponseEntity<Void> addRating(@PathVariable int vetId,
+            @RequestBody @Validated @NotNull VetRatingDto ratingDto) {
+        Vet vet = vetRepository.findById(vetId).orElseThrow();
+        VetRating vetRating = vetRatingMapper.toVetRating(ratingDto);
+        vetRating.setVet(vet);
+        vetRatingRepository.save(vetRating);
+        URI createdUri = UriComponentsBuilder.fromPath("/api/vets/{vetId}/ratings/{id}")
+                .buildAndExpand(vetId, vetRating.getId()).toUri();
+        return ResponseEntity.created(createdUri).build();
     }
 
     @PostMapping

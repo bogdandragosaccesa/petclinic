@@ -35,4 +35,12 @@ public class VetDto {
     @Schema(accessMode = Schema.AccessMode.READ_ONLY, example = "1", description = "The ID of the vet.",
             requiredMode = Schema.RequiredMode.REQUIRED)
     private Integer id;
+
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY, example = "4.5",
+            description = "Average star rating across all reviews (server-populated); null if unrated.")
+    private Double avgRating;
+
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY, example = "3",
+            description = "Number of ratings submitted for this vet (server-populated).")
+    private long ratingCount;
 }

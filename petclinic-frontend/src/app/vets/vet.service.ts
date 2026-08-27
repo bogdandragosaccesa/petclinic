@@ -2,6 +2,7 @@ import {Injectable} from '@angular/core';
 import {environment} from '../../environments/environment';
 import {Observable} from 'rxjs';
 import {Vet} from './vet';
+import {VetRating} from './vet-rating';
 import {HttpClient} from '@angular/common/http';
 import {HandleError, HttpErrorHandler} from '../error.service';
 import {catchError} from 'rxjs/operators';
@@ -53,4 +54,19 @@ export class VetService {
       );
   }
 
+  getRatings(vetId: string): Observable<VetRating[]> {
+    return this.http.get<VetRating[]>(this.entityUrl + '/' + vetId + '/ratings')
+      .pipe(
+        catchError(this.handlerError('getRatings', []))
+      );
+  }
+
+  addRating(vetId: string, rating: VetRating): Observable<VetRating> {
+    return this.http.post<VetRating>(this.entityUrl + '/' + vetId + '/ratings', rating)
+      .pipe(
+        catchError(this.handlerError('addRating', rating))
+      );
+  }
+
 }
+

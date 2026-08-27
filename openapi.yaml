@@ -1395,6 +1395,83 @@ paths:
           description: Internal Server Error
       tags:
       - vet-rest-controller
+  /api/vets/{vetId}/ratings:
+    get:
+      operationId: listRatings
+      parameters:
+      - in: path
+        name: vetId
+        required: true
+        schema:
+          type: integer
+          format: int32
+      responses:
+        "200":
+          content:
+            '*/*':
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/VetRatingDto"
+          description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Bad Request
+        "404":
+          content:
+            '*/*':
+              schema:
+                type: string
+          description: Not Found
+        "500":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Internal Server Error
+      tags:
+      - vet-rest-controller
+    post:
+      operationId: addRating
+      parameters:
+      - in: path
+        name: vetId
+        required: true
+        schema:
+          type: integer
+          format: int32
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/VetRatingDto"
+        required: true
+      responses:
+        "200":
+          description: OK
+        "400":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Bad Request
+        "404":
+          content:
+            '*/*':
+              schema:
+                type: string
+          description: Not Found
+        "500":
+          content:
+            '*/*':
+              schema:
+                $ref: "#/components/schemas/ProblemDetail"
+          description: Internal Server Error
+      tags:
+      - vet-rest-controller
   /api/visits:
     get:
       operationId: listVisits
@@ -1859,6 +1936,13 @@ components:
     VetDto:
       type: object
       properties:
+        avgRating:
+          type: number
+          format: double
+          description: Average star rating across all reviews (server-populated);
+            null if unrated.
+          example: 4.5
+          readOnly: true
         firstName:
           type: string
           description: The first name of the vet.
@@ -1880,6 +1964,12 @@ components:
           maxLength: 30
           minLength: 1
           pattern: \w+
+        ratingCount:
+          type: integer
+          format: int64
+          description: Number of ratings submitted for this vet (server-populated).
+          example: 3
+          readOnly: true
         specialties:
           type: array
           description: The specialties of the vet.
@@ -1890,6 +1980,44 @@ components:
       - id
       - lastName
       - specialties
+    VetRatingDto:
+      type: object
+      properties:
+        authorName:
+          type: string
+          description: Name of the reviewer.
+          example: Betty Davis
+          maxLength: 60
+          minLength: 1
+        createdDate:
+          type: string
+          format: date-time
+          description: When the rating was submitted (server-populated).
+          readOnly: true
+        id:
+          type: integer
+          format: int32
+          description: The ID of the rating.
+          example: 1
+          minimum: 0
+          readOnly: true
+        stars:
+          type: integer
+          format: int32
+          description: "The star rating, from 1 to 5."
+          example: 5
+          maximum: 5
+          minimum: 1
+        text:
+          type: string
+          description: Free-text feedback for the vet.
+          example: Great with anxious dogs.
+          maxLength: 2000
+          minLength: 0
+      required:
+      - authorName
+      - id
+      - stars
     VisitDto:
       type: object
       properties:

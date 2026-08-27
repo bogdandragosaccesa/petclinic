@@ -7,6 +7,8 @@ import {VetService} from './vet.service';
 import {VetsRoutingModule} from './vets-routing.module';
 import {VetEditComponent} from './vet-edit/vet-edit.component';
 import {VetAddComponent} from './vet-add/vet-add.component';
+import {VetRateComponent} from './vet-rate/vet-rate.component';
+import {VetReviewsComponent} from './vet-reviews/vet-reviews.component';
 import {VetResolver} from './vet-resolver';
 
 @NgModule({
@@ -20,12 +22,16 @@ import {VetResolver} from './vet-resolver';
   declarations: [
     VetListComponent,
     VetEditComponent,
-    VetAddComponent
+    VetAddComponent,
+    VetRateComponent,
+    VetReviewsComponent
   ],
   exports: [
     VetListComponent,
     VetEditComponent,
-    VetAddComponent
+    VetAddComponent,
+    VetRateComponent,
+    VetReviewsComponent
   ],
   providers: [VetService, VetResolver]
 })
