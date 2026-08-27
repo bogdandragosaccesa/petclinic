@@ -199,6 +199,112 @@ public class VisitTest {
     }
 
     @Test
+    void create_dateBeforePetBirthDate_rejected() throws Exception {
+        VisitDto newVisit = new VisitDto();
+        newVisit.setPetId(petId);
+        newVisit.setDate(PetTest.BIRTH_DATE.minusDays(1));
+        newVisit.setDescription("too early");
+
+        mockMvc.perform(post("/api/visits")
+                .content(mapper.writeValueAsString(newVisit))
+                .contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(status().isBadRequest());
+
+        assertThat(visitRepository.findAll())
+                .noneMatch(v -> "too early".equals(v.getDescription()));
+    }
+
+    @Test
+    void create_dateEqualsPetBirthDate_accepted() throws Exception {
+        VisitDto newVisit = new VisitDto();
+        newVisit.setPetId(petId);
+        newVisit.setDate(PetTest.BIRTH_DATE);
+        newVisit.setDescription("first checkup");
+
+        mockMvc.perform(post("/api/visits")
+                .content(mapper.writeValueAsString(newVisit))
+                .contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(status().isCreated());
+
+        assertThat(visitRepository.findAll())
+                .anyMatch(v -> "first checkup".equals(v.getDescription()));
+    }
+
+    @Test
+    void create_dateMoreThanOneYearInFuture_rejected() throws Exception {
+        VisitDto newVisit = new VisitDto();
+        newVisit.setPetId(petId);
+        newVisit.setDate(LocalDate.now().plusYears(1).plusDays(1));
+        newVisit.setDescription("too far ahead");
+
+        mockMvc.perform(post("/api/visits")
+                .content(mapper.writeValueAsString(newVisit))
+                .contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(status().isBadRequest());
+
+        assertThat(visitRepository.findAll())
+                .noneMatch(v -> "too far ahead".equals(v.getDescription()));
+    }
+
+    @Test
+    void create_dateExactlyOneYearInFuture_accepted() throws Exception {
+        VisitDto newVisit = new VisitDto();
+        newVisit.setPetId(petId);
+        newVisit.setDate(LocalDate.now().plusYears(1));
+        newVisit.setDescription("far future checkup");
+
+        mockMvc.perform(post("/api/visits")
+                .content(mapper.writeValueAsString(newVisit))
+                .contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(status().isCreated());
+
+        assertThat(visitRepository.findAll())
+                .anyMatch(v -> "far future checkup".equals(v.getDescription()));
+    }
+
+    @Test
+    void update_dateBeforePetBirthDate_rejected() throws Exception {
+        VisitFieldsDto update = new VisitFieldsDto();
+        update.setDate(PetTest.BIRTH_DATE.minusDays(1));
+        update.setDescription("updated description");
+
+        mockMvc.perform(put("/api/visits/" + visitId)
+                .content(mapper.writeValueAsString(update))
+                .contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(status().isBadRequest());
+
+        assertThat(visitRepository.findById(visitId).orElseThrow().getDescription()).isEqualTo("rabies shot");
+    }
+
+    @Test
+    void update_dateMoreThanOneYearInFuture_rejected() throws Exception {
+        VisitFieldsDto update = new VisitFieldsDto();
+        update.setDate(LocalDate.now().plusYears(1).plusDays(1));
+        update.setDescription("updated description");
+
+        mockMvc.perform(put("/api/visits/" + visitId)
+                .content(mapper.writeValueAsString(update))
+                .contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(status().isBadRequest());
+
+        assertThat(visitRepository.findById(visitId).orElseThrow().getDescription()).isEqualTo("rabies shot");
+    }
+
+    @Test
+    void update_dateWithinRange_accepted() throws Exception {
+        VisitFieldsDto update = new VisitFieldsDto();
+        update.setDate(LocalDate.now().plusYears(1));
+        update.setDescription("updated description");
+
+        mockMvc.perform(put("/api/visits/" + visitId)
+                .content(mapper.writeValueAsString(update))
+                .contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(status().isOk());
+
+        assertThat(visitRepository.findById(visitId).orElseThrow().getDescription()).isEqualTo("updated description");
+    }
+
+    @Test
     void update_ok() throws Exception {
         VisitFieldsDto update = new VisitFieldsDto();
         update.setDate(LocalDate.now().plusDays(1));

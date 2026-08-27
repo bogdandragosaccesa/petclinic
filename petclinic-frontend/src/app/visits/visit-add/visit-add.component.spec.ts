@@ -16,6 +16,7 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import Spy = jasmine.Spy;
 import {OwnerService} from '../../owners/owner.service';
 import {Owner} from '../../owners/owner';
+import * as moment from 'moment';
 
 class PetServiceStub {
   addPet(pet: Pet): Observable<Pet> {
@@ -88,6 +89,8 @@ describe('VisitAddComponent', () => {
     visitService = fixture.debugElement.injector.get(VisitService);
     spy = spyOn(petService, 'addPet')
       .and.returnValue(of(testPet));
+    spyOn(petService, 'getPetById')
+      .and.returnValue(of(testPet));
 
     fixture.detectChanges();
   });
@@ -114,5 +117,14 @@ describe('VisitAddComponent', () => {
     component.currentOwner = visitOwner;
     component.gotoOwnerDetail();
     expect(router.navigate).toHaveBeenCalledWith(['/owners', 1]);
+  });
+
+  it('should set maxVisitDate to one year from today', () => {
+    const expected = moment().add(1, 'year').toDate();
+    expect(moment(component.maxVisitDate).isSame(expected, 'day')).toBeTrue();
+  });
+
+  it('should set minVisitDate to the current pet birth date after ngOnInit resolves the pet', () => {
+    expect(moment(component.minVisitDate).isSame(moment(testPet.birthDate), 'day')).toBeTrue();
   });
 });
