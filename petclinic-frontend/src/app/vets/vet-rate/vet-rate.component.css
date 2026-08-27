@@ -1,0 +1,9 @@
+.star {
+  font-size: 28px;
+  cursor: pointer;
+  color: #ccc;
+}
+
+.star-selected {
+  color: #f0ad4e;
+}

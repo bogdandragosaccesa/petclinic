@@ -8,6 +8,10 @@
       <tr>
         <th>Name</th>
         <th>Specialties</th>
+        <th class="sortable-header" (click)="sortByRating()">
+          Rating
+          <span *ngIf="sortColumn === 'rating'">{{ sortAscending ? '▲' : '▼' }}</span>
+        </th>
         <th></th>
         <th></th>
       </tr>
@@ -21,6 +25,15 @@
           <div *ngFor="let spec of vet.specialties">
             {{ spec.name }}
           </div>
+        </td>
+        <td>
+          <a href="javascript:void(0)" (click)="showReviews(vet)" *ngIf="vet.ratingCount > 0; else noRatings">
+            {{ vet.avgRating | number:'1.1-1' }} ★ ({{ vet.ratingCount }})
+          </a>
+          <ng-template #noRatings>No ratings yet</ng-template>
+        </td>
+        <td>
+          <button class="btn btn-default" (click)="rateVet(vet)">Rate</button>
         </td>
         <td>
           <button class="btn btn-default" (click)="editVet(vet)">Edit Vet</button>

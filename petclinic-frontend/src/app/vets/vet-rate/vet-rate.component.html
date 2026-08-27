@@ -1,0 +1,39 @@
+<div class="container-fluid">
+  <div class="container xd-container">
+    <h2>Rate Veterinarian</h2>
+    <form id="vet_rate" class="form-horizontal" (ngSubmit)="onSubmit()" #rateForm="ngForm">
+      <div class="form-group">
+        <label class="col-sm-2 control-label">Stars</label>
+        <div class="col-sm-10">
+          <span *ngFor="let star of stars"
+                class="star"
+                [class.star-selected]="star <= rating.stars"
+                (click)="selectStars(star)">★</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="authorName" class="col-sm-2 control-label">Your Name</label>
+        <div class="col-sm-10">
+          <input type="text" class="form-control" id="authorName" name="authorName"
+                 [(ngModel)]="rating.authorName" required minlength="1" maxlength="60" #authorName="ngModel"/>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="text" class="col-sm-2 control-label">Feedback</label>
+        <div class="col-sm-10">
+          <textarea class="form-control" id="text" name="text" maxlength="2000"
+                    [(ngModel)]="rating.text"></textarea>
+        </div>
+      </div>
+      <div class="form-group">
+        <div class="col-sm-offset-2 col-sm-10">
+          <span class="help-block" *ngIf="errorMessage">{{ errorMessage }}</span>
+          <br/>
+          <button class="btn btn-default" type="button" (click)="gotoVetList()">&lt; Back</button>
+          <button class="btn btn-default" type="submit"
+                  [disabled]="!rateForm.valid || rating.stars < 1">Submit Rating</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>

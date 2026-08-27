@@ -5,6 +5,7 @@ import { HttpResponse } from '@angular/common/http';
 import { HttpErrorHandler } from '../error.service';
 import { VetService } from './vet.service';
 import { Vet } from './vet';
+import { VetRating } from './vet-rating';
 
 describe('VetService', () => {
   let httpTestingController: HttpTestingController;
@@ -63,5 +64,25 @@ describe('VetService', () => {
     const req = httpTestingController.expectOne(vetService.entityUrl + '/1');
     expect(req.request.method).toEqual('DELETE');
     req.flush(null);
+  });
+
+  it('should return the ratings of a vet', () => {
+    const expectedRatings: VetRating[] = [
+      { id: 1, stars: 5, text: 'Excellent', authorName: 'Betty Davis' },
+      { id: 2, stars: 3, text: 'OK', authorName: 'George Franklin' }
+    ];
+    vetService.getRatings('1').subscribe(ratings => expect(ratings).toEqual(expectedRatings), fail);
+    const req = httpTestingController.expectOne(vetService.entityUrl + '/1/ratings');
+    expect(req.request.method).toEqual('GET');
+    req.flush(expectedRatings);
+  });
+
+  it('should add a rating for a vet', () => {
+    const newRating: VetRating = { id: 0, stars: 4, text: 'Good', authorName: 'Betty Davis' };
+    vetService.addRating('1', newRating).subscribe(r => expect(r).toEqual(newRating), fail);
+    const req = httpTestingController.expectOne(vetService.entityUrl + '/1/ratings');
+    expect(req.request.method).toEqual('POST');
+    expect(req.request.body).toEqual(newRating);
+    req.event(new HttpResponse({ status: 201, statusText: 'Created', body: newRating }));
   });
 });
