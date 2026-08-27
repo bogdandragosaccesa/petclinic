@@ -12,12 +12,18 @@ export class VisitsPage {
   readonly pageTitle: Locator;
   readonly visitsTable: Locator;
   readonly rows: Locator;
+  readonly prevPageBtn: Locator;
+  readonly nextPageBtn: Locator;
+  readonly pageInfo: Locator;
 
   constructor(page: Page) {
     this.page = page;
     this.pageTitle = page.locator('h2:has-text("Visits")');
     this.visitsTable = page.locator('#visitsTable');
     this.rows = page.locator('#visitsTable tbody tr');
+    this.prevPageBtn = page.locator('#prevPageBtn');
+    this.nextPageBtn = page.locator('#nextPageBtn');
+    this.pageInfo = page.locator('#visitsPagination .visits-page-info');
   }
 
   async open(): Promise<void> {
@@ -63,5 +69,20 @@ export class VisitsPage {
 
   async clickFirstOwnerLink(): Promise<void> {
     await this.rows.first().locator('a.owner-link').click();
+  }
+
+  /** Clicks Next and waits until the page indicator actually advances, so the
+   *  next assertion never reads the previous page's disabled-state. */
+  async goToNextPage(): Promise<void> {
+    const before = ((await this.pageInfo.textContent()) || '').trim();
+    await this.nextPageBtn.click();
+    await this.page.waitForFunction(
+      (previous) => {
+        const el = document.querySelector('#visitsPagination .visits-page-info');
+        return !!el && (el.textContent || '').trim() !== previous;
+      },
+      before,
+      {timeout: 10000},
+    );
   }
 }

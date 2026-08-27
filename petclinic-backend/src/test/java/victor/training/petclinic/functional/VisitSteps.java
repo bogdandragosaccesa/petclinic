@@ -37,12 +37,41 @@ public class VisitSteps {
         http.rememberId("pet:" + petName, petId);
     }
 
-    @When("I schedule a visit for {string} on {string} with description {string}")
-    public void iScheduleAVisit(String petName, String date, String description) {
+    @Given("a vet {string}")
+    public void aVet(String fullName) {
+        String[] parts = fullName.split(" ", 2);
+        Integer vetId = jdbc.queryForObject(
+                "INSERT INTO vets (first_name, last_name) VALUES (?, ?) RETURNING id",
+                Integer.class, parts[0], parts[1]);
+        http.rememberId("vet:" + fullName, vetId);
+    }
+
+    /**
+     * Visit dates in the feature files are relative on purpose ({@code today}, {@code today+30d}): a visit is an
+     * appointment, so a hard-coded ISO date silently rots into the past and starts failing the 400 rule. A literal
+     * ISO date is still accepted for scenarios that deliberately test a fixed one.
+     */
+    private static LocalDate resolveDate(String spec) {
+        String s = spec.trim();
+        if (s.equals("today")) {
+            return LocalDate.now();
+        }
+        if (s.startsWith("today+") && s.endsWith("d")) {
+            return LocalDate.now().plusDays(Long.parseLong(s.substring("today+".length(), s.length() - 1)));
+        }
+        if (s.startsWith("today-") && s.endsWith("d")) {
+            return LocalDate.now().minusDays(Long.parseLong(s.substring("today-".length(), s.length() - 1)));
+        }
+        return LocalDate.parse(s);
+    }
+
+    @When("I schedule a visit for {string} with vet {string} on {string} with description {string}")
+    public void iScheduleAVisit(String petName, String vetName, String date, String description) {
         int petId = http.idOf("pet:" + petName);
+        int vetId = http.idOf("vet:" + vetName);
         String body = """
-                {"petId":%d,"date":"%s","description":"%s"}
-                """.formatted(petId, date, description);
+                {"petId":%d,"vetId":%d,"date":"%s","description":"%s"}
+                """.formatted(petId, vetId, resolveDate(date), description);
 
         http.setLastResponse(RestAssured.given()
                 .baseUri(http.baseUri())
@@ -57,16 +86,17 @@ public class VisitSteps {
         var response = RestAssured.given().baseUri(http.baseUri()).get("/api/visits");
         assertThat(response.statusCode()).isEqualTo(200);
         var matching = response.jsonPath().getList(
-                "findAll { it.petId == " + petId + " && it.description == '" + description + "' }");
+                "content.findAll { it.petId == " + petId + " && it.description == '" + description + "' }");
         assertThat(matching).hasSize(expectedCount);
     }
 
-    @Given("a visit for {string} on {string} described as {string}")
-    public void aVisitForOnDescribedAs(String petName, String date, String description) {
+    @Given("a visit for {string} with vet {string} on {string} described as {string}")
+    public void aVisitForOnDescribedAs(String petName, String vetName, String date, String description) {
         int petId = http.idOf("pet:" + petName);
+        int vetId = http.idOf("vet:" + vetName);
         Integer visitId = jdbc.queryForObject(
-                "INSERT INTO visits (pet_id, visit_date, description) VALUES (?, ?, ?) RETURNING id",
-                Integer.class, petId, LocalDate.parse(date), description);
+                "INSERT INTO visits (pet_id, vet_id, visit_date, description) VALUES (?, ?, ?, ?) RETURNING id",
+                Integer.class, petId, vetId, resolveDate(date), description);
         http.rememberId("visit:current", visitId);
     }
 
@@ -77,10 +107,11 @@ public class VisitSteps {
         assertThat(existing.statusCode()).isEqualTo(200);
 
         String body = """
-                {"id":%d,"petId":%d,"date":"%s","description":"%s"}
+                {"id":%d,"petId":%d,"vetId":%d,"date":"%s","description":"%s"}
                 """.formatted(
                 visitId,
                 existing.jsonPath().getInt("petId"),
+                existing.jsonPath().getInt("vetId"),
                 existing.jsonPath().getString("date"),
                 newDescription);
 

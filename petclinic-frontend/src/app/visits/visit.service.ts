@@ -3,8 +3,16 @@ import {Observable} from 'rxjs';
 import {Visit} from './visit';
 import {environment} from '../../environments/environment';
 import {HandleError, HttpErrorHandler} from '../error.service';
-import {HttpClient} from '@angular/common/http';
+import {HttpClient, HttpParams} from '@angular/common/http';
 import {catchError} from 'rxjs/operators';
+
+export interface Page<T> {
+  content: T[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
+}
 
 @Injectable()
 export class VisitService {
@@ -17,10 +25,12 @@ export class VisitService {
     this.handlerError = httpErrorHandler.createHandleError('OwnerService');
   }
 
-  getVisits(): Observable<Visit[]> {
-    return this.http.get<Visit[]>(this.entityUrl)
+  getVisits(page: number = 0, size: number = 10): Observable<Page<Visit>> {
+    const params = new HttpParams().set('page', page).set('size', size);
+    const emptyPage: Page<Visit> = {content: [], totalElements: 0, totalPages: 0, number: page, size};
+    return this.http.get<Page<Visit>>(this.entityUrl, {params})
       .pipe(
-        catchError(this.handlerError('getVisits', []))
+        catchError(this.handlerError('getVisits', emptyPage))
       );
   }
 

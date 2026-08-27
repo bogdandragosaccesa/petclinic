@@ -14,6 +14,7 @@
           <th>Description</th>
           <th>Pet</th>
           <th>Owner</th>
+          <th>Vet</th>
         </tr>
         </thead>
         <tbody>
@@ -26,9 +27,18 @@
               {{ visit.ownerFirstName }} {{ visit.ownerLastName }}
             </a>
           </td>
+          <td class="visit-vet">{{ visit.vetName }}</td>
         </tr>
         </tbody>
       </table>
+
+      <div class="visits-pagination" id="visitsPagination">
+        <button type="button" class="btn btn-default" id="prevPageBtn"
+                [disabled]="isFirstPage" (click)="previousPage()">Previous</button>
+        <span class="visits-page-info">Page {{ currentPage + 1 }} of {{ totalPages }}</span>
+        <button type="button" class="btn btn-default" id="nextPageBtn"
+                [disabled]="isLastPage" (click)="nextPage()">Next</button>
+      </div>
     </div>
   </div>
 </div>

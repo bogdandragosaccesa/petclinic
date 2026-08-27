@@ -2,6 +2,8 @@ import {RouterModule, Routes} from '@angular/router';
 import {VetListComponent} from './vet-list/vet-list.component';
 import {VetAddComponent} from './vet-add/vet-add.component';
 import {VetEditComponent} from './vet-edit/vet-edit.component';
+import {VetRateComponent} from './vet-rate/vet-rate.component';
+import {VetReviewsComponent} from './vet-reviews/vet-reviews.component';
 import {NgModule} from '@angular/core';
 import {VetResolver} from './vet-resolver';
 import {SpecResolver} from '../specialties/spec-resolver';
@@ -9,7 +11,9 @@ import {SpecResolver} from '../specialties/spec-resolver';
 const vetRoutes: Routes = [
   {path: 'vets', component: VetListComponent},
   {path: 'vets/add', component: VetAddComponent},
-  {path: 'vets/:id/edit', component: VetEditComponent, resolve: {vet: VetResolver, specs: SpecResolver}}
+  {path: 'vets/:id/edit', component: VetEditComponent, resolve: {vet: VetResolver, specs: SpecResolver}},
+  {path: 'vets/:id/rate', component: VetRateComponent},
+  {path: 'vets/:id/reviews', component: VetReviewsComponent}
 ];
 
 @NgModule({

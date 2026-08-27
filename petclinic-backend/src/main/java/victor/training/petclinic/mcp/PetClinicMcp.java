@@ -21,6 +21,7 @@ import io.modelcontextprotocol.spec.McpSchema.ElicitResult;
 import victor.training.petclinic.domain.Owner;
 import victor.training.petclinic.domain.Pet;
 import victor.training.petclinic.domain.Visit;
+import victor.training.petclinic.domain.VisitDatePolicy;
 import victor.training.petclinic.repository.OwnerRepository;
 import victor.training.petclinic.repository.PetRepository;
 import victor.training.petclinic.repository.VisitRepository;
@@ -110,7 +111,7 @@ public class PetClinicMcp {
     @Transactional
     public String createVisit(
             @McpToolParam(description = "Pet ID (must belong to the authenticated owner)", required = true) int petId,
-            @McpToolParam(description = "Visit date (yyyy-MM-dd); must be today or in the future",
+            @McpToolParam(description = "Visit date (yyyy-MM-dd); must be today or at most 1 year in the future",
                     required = true) LocalDate visitDate,
             @McpToolParam(description = "Exact local time of the appointment (HH:mm), e.g. 08:00",
                     required = true) LocalTime visitTime,
@@ -122,7 +123,7 @@ public class PetClinicMcp {
         if (pet.getOwner() == null || pet.getOwner().getId() != ownerId) {
             throw new IllegalArgumentException("Pet " + petId + " does not belong to owner " + ownerId);
         }
-        requireFutureDate(visitDate);
+        VisitDatePolicy.requireBookable(visitDate);
         if (LocalDateTime.of(visitDate, visitTime).isBefore(LocalDateTime.now())) {
             throw new IllegalArgumentException("Visit time must be in the future: " + visitDate + " " + visitTime);
         }
@@ -147,7 +148,7 @@ public class PetClinicMcp {
     public String cancelVisit(
             @McpToolParam(description = "Visit date (yyyy-MM-dd); must be in the future",
                     required = true) LocalDate visitDate) {
-        requireFutureDate(visitDate);
+        VisitDatePolicy.requireNotInThePast(visitDate);
 
         int ownerId = McpSecurity.currentOwnerId();
         Owner owner = ownerRepository.findByIdFetchingPets(ownerId)
@@ -183,12 +184,6 @@ public class PetClinicMcp {
             throw new IllegalArgumentException(
                     "Pet '" + pet.getName() + "' already has the maximum of " + MAX_UPCOMING_VISITS_PER_PET
                             + " upcoming visits. Please cancel an existing visit before booking another.");
-        }
-    }
-
-    private static void requireFutureDate(LocalDate d) {
-        if (d.isBefore(LocalDate.now())) {
-            throw new IllegalArgumentException("Visit date must be today or in the future: " + d);
         }
     }
 

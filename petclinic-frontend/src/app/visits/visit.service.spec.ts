@@ -3,7 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { HttpResponse } from '@angular/common/http';
 
 import { HttpErrorHandler } from '../error.service';
-import { VisitService } from './visit.service';
+import { VisitService, Page } from './visit.service';
 import { Visit } from './visit';
 
 describe('VisitService', () => {
@@ -16,6 +16,13 @@ describe('VisitService', () => {
   const expectedVisits: Visit[] = [
     { id: 1, date: '2013-01-01', description: 'rabies shot', pet }
   ];
+  const expectedPage: Page<Visit> = {
+    content: expectedVisits,
+    totalElements: 1,
+    totalPages: 1,
+    number: 0,
+    size: 10,
+  };
 
   beforeEach(() => {
     TestBed.configureTestingModule({
@@ -28,11 +35,21 @@ describe('VisitService', () => {
 
   afterEach(() => httpTestingController.verify());
 
-  it('should return expected visits', () => {
-    visitService.getVisits().subscribe(v => expect(v).toEqual(expectedVisits), fail);
-    const req = httpTestingController.expectOne(baseUrl);
+  it('should return expected visits page', () => {
+    visitService.getVisits().subscribe(v => expect(v).toEqual(expectedPage), fail);
+    const req = httpTestingController.expectOne(r => r.url === baseUrl);
     expect(req.request.method).toEqual('GET');
-    req.flush(expectedVisits);
+    expect(req.request.params.get('page')).toEqual('0');
+    expect(req.request.params.get('size')).toEqual('10');
+    req.flush(expectedPage);
+  });
+
+  it('should request the given page and size', () => {
+    visitService.getVisits(2, 5).subscribe(v => expect(v).toEqual(expectedPage), fail);
+    const req = httpTestingController.expectOne(r => r.url === baseUrl);
+    expect(req.request.params.get('page')).toEqual('2');
+    expect(req.request.params.get('size')).toEqual('5');
+    req.flush(expectedPage);
   });
 
   it('should get visit by id', () => {

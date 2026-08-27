@@ -16,6 +16,9 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import Spy = jasmine.Spy;
 import {OwnerService} from '../../owners/owner.service';
 import {Owner} from '../../owners/owner';
+import * as moment from 'moment';
+import {VetService} from '../../vets/vet.service';
+import {Vet} from '../../vets/vet';
 
 class PetServiceStub {
   addPet(pet: Pet): Observable<Pet> {
@@ -40,6 +43,12 @@ class VisitServiceStub {
   }
 }
 
+class VetServiceStub {
+  getVets(): Observable<Vet[]> {
+    return of([{id: 1, firstName: 'James', lastName: 'Carter', specialties: []}]);
+  }
+}
+
 describe('VisitAddComponent', () => {
   let component: VisitAddComponent;
   let fixture: ComponentFixture<VisitAddComponent>;
@@ -57,6 +66,7 @@ describe('VisitAddComponent', () => {
         {provide: PetService, useClass: PetServiceStub},
         {provide: VisitService, useClass: VisitServiceStub},
         {provide: OwnerService, useClass: OwnerServiceStub},
+        {provide: VetService, useClass: VetServiceStub},
         {provide: Router, useClass: RouterStub},
         {provide: ActivatedRoute, useClass: ActivatedRouteStub}
       ]
@@ -88,6 +98,8 @@ describe('VisitAddComponent', () => {
     visitService = fixture.debugElement.injector.get(VisitService);
     spy = spyOn(petService, 'addPet')
       .and.returnValue(of(testPet));
+    spyOn(petService, 'getPetById')
+      .and.returnValue(of(testPet));
 
     fixture.detectChanges();
   });
@@ -101,7 +113,7 @@ describe('VisitAddComponent', () => {
     spyOn(router, 'navigate');
     component.currentOwner = visitOwner;
     component.currentPet = testPet;
-    const visit: any = { id: null, date: '2023-05-01', description: 'checkup', pet: testPet };
+    const visit: any = { id: null, date: '2023-05-01', description: 'checkup', pet: testPet, vetId: 1 };
     component.onSubmit(visit);
     expect(visit.id).toBeNull();
     expect(component.addedSuccess).toBeTrue();
@@ -114,5 +126,19 @@ describe('VisitAddComponent', () => {
     component.currentOwner = visitOwner;
     component.gotoOwnerDetail();
     expect(router.navigate).toHaveBeenCalledWith(['/owners', 1]);
+  });
+
+  it('should set maxVisitDate to one year from today', () => {
+    const expected = moment().add(1, 'year').toDate();
+    expect(moment(component.maxVisitDate).isSame(expected, 'day')).toBeTrue();
+  });
+
+  it('should set minVisitDate to today, so a past-dated visit cannot be picked', () => {
+    expect(moment(component.minVisitDate).isSame(moment(), 'day')).toBeTrue();
+  });
+
+  it('should not use the pet birth date as the minimum any more', () => {
+    // Deliberately supersedes #40: a visit is an appointment, not a historical record.
+    expect(moment(component.minVisitDate).isSame(moment(testPet.birthDate), 'day')).toBeFalse();
   });
 });

@@ -18,7 +18,13 @@ import {
 // @generate_sequence turns this run into add-visit.spec.ts.genseq.puml, right here
 // in this folder — one section per tagged test in the file.
 
-const VISIT_DATE = '2026-05-12';
+// A visit is an appointment: the date has to be in [today, today + 1y], so it is computed
+// rather than hard-coded — a literal date silently rots into the past and starts 400ing.
+const VISIT_DATE = (() => {
+  const d = new Date();
+  d.setDate(d.getDate() + 30);
+  return d.toISOString().slice(0, 10);
+})();
 
 test('Add a visit to an existing pet from the owner detail page',
   {tag: [GENERATE_SEQUENCE_TAG]},

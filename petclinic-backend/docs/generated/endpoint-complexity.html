@@ -310,19 +310,20 @@ td {
 <main>
 <h1>Entry point complexity</h1>
 <p class="lede">Cyclomatic complexity of the <em>whole flow</em> behind each entry point — REST endpoint, MCP tool, message listener or job — read from compiled bytecode: every decision point in every method reachable from the handler, plus one. Bigger bar = more independent paths between the caller and the database; the segments say which layer they live in.</p>
-<div class="legend"><span class="legend-item"><i class="swatch" style="background:var(--series-1)"></i>controller</span><span class="legend-item"><i class="swatch" style="background:var(--series-2)"></i>mapper</span><span class="legend-item"><i class="swatch" style="background:var(--series-5)"></i>other</span></div>
+<div class="legend"><span class="legend-item"><i class="swatch" style="background:var(--series-1)"></i>controller</span><span class="legend-item"><i class="swatch" style="background:var(--series-2)"></i>mapper</span><span class="legend-item"><i class="swatch" style="background:var(--series-4)"></i>model</span><span class="legend-item"><i class="swatch" style="background:var(--series-5)"></i>other</span></div>
 <h2 class="kind">HTTP / REST APIs</h2>
 <div class="chart">
 <details class="row">
 <summary>
 <span class="endpoint"><b class="verb v-GET">GET</b> /api/owners</span>
-<span class="bar"><i class="seg" style="width:100.00%;background:var(--series-2)" data-tip="mapper: 19 decision points"></i></span>
-<span class="value">20</span>
+<span class="bar"><i class="seg" style="width:16.67%;background:var(--series-1)" data-tip="controller: 4 decision points"></i><i class="seg" style="width:83.33%;background:var(--series-2)" data-tip="mapper: 20 decision points"></i></span>
+<span class="value">25</span>
 </summary>
-<div class="detail"><p class="meta">OwnerRestController.listOwners(String) — 61 methods, call depth 8</p>
+<div class="detail"><p class="meta">OwnerRestController.listOwners(String, int, int, String) — 69 methods, call depth 8</p>
 <table class="flow">
 <thead><tr><th>method</th><th>layer</th><th class="num">CC</th></tr></thead>
 <tbody>
+<tr><td>OwnerRestController.toSort(String)</td><td>controller</td><td class="num">5</td></tr>
 <tr><td>OwnerMapperImpl.toOwnerDtoCollection(List)</td><td>mapper</td><td class="num">3</td></tr>
 <tr><td>PetMapperImpl.toPetsDto(List)</td><td>mapper</td><td class="num">3</td></tr>
 <tr><td>VisitMapperImpl.toVisitsDto(List)</td><td>mapper</td><td class="num">3</td></tr>
@@ -336,6 +337,7 @@ td {
 <tr><td>VisitMapperImpl.toVisitDto(Visit)</td><td>mapper</td><td class="num">2</td></tr>
 <tr><td>VisitMapperImpl.visitPetId(Visit)</td><td>mapper</td><td class="num">2</td></tr>
 <tr><td>VisitMapperImpl.visitPetName(Visit)</td><td>mapper</td><td class="num">2</td></tr>
+<tr><td>VisitMapperImpl.visitVetId(Visit)</td><td>mapper</td><td class="num">2</td></tr>
 <tr><td>Owner.getAddress()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Owner.getCity()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Owner.getFirstName()</td><td>model</td><td class="num">1</td></tr>
@@ -351,8 +353,9 @@ td {
 <tr><td>OwnerDto.setLastName(String)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>OwnerDto.setPets(List)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>OwnerDto.setTelephone(String)</td><td>model</td><td class="num">1</td></tr>
-<tr><td>OwnerRepository.findByLastNameStartingWith(String) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>repository</td><td class="num">1</td></tr>
-<tr><td>OwnerRestController.listOwners(String)</td><td>controller</td><td class="num">1</td></tr>
+<tr><td>OwnerPageDto.&lt;init&gt;(List, long, int, int, int)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>OwnerRepository.search(String, Pageable) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>repository</td><td class="num">1</td></tr>
+<tr><td>OwnerRestController.listOwners(String, int, int, String)</td><td>controller</td><td class="num">1</td></tr>
 <tr><td>Pet.getBirthDate()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Pet.getId()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Pet.getName()</td><td>model</td><td class="num">1</td></tr>
@@ -371,10 +374,12 @@ td {
 <tr><td>PetTypeDto.&lt;init&gt;()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>PetTypeDto.setId(Integer)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>PetTypeDto.setName(String)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>Vet.getId()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.getDate()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.getDescription()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.getId()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.getPet()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>Visit.getVet()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.&lt;init&gt;()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.setDate(LocalDate)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.setDescription(String)</td><td>model</td><td class="num">1</td></tr>
@@ -384,6 +389,9 @@ td {
 <tr><td>VisitDto.setOwnerLastName(String)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.setPetId(Integer)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.setPetName(String)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitDto.setVetId(Integer)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitDto.setVetName(String)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitMapperImpl.vetFullName(Visit) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>mapper</td><td class="num">1</td></tr>
 </tbody>
 </table>
 </div>
@@ -391,10 +399,10 @@ td {
 <details class="row">
 <summary>
 <span class="endpoint"><b class="verb v-GET">GET</b> /api/owners/{ownerId}</span>
-<span class="bar"><i class="seg" style="width:89.47%;background:var(--series-2)" data-tip="mapper: 17 decision points"></i></span>
-<span class="value">18</span>
+<span class="bar"><i class="seg" style="width:75.00%;background:var(--series-2)" data-tip="mapper: 18 decision points"></i></span>
+<span class="value">19</span>
 </summary>
-<div class="detail"><p class="meta">OwnerRestController.getOwner(int) — 60 methods, call depth 7</p>
+<div class="detail"><p class="meta">OwnerRestController.getOwner(int) — 66 methods, call depth 7</p>
 <table class="flow">
 <thead><tr><th>method</th><th>layer</th><th class="num">CC</th></tr></thead>
 <tbody>
@@ -410,6 +418,7 @@ td {
 <tr><td>VisitMapperImpl.toVisitDto(Visit)</td><td>mapper</td><td class="num">2</td></tr>
 <tr><td>VisitMapperImpl.visitPetId(Visit)</td><td>mapper</td><td class="num">2</td></tr>
 <tr><td>VisitMapperImpl.visitPetName(Visit)</td><td>mapper</td><td class="num">2</td></tr>
+<tr><td>VisitMapperImpl.visitVetId(Visit)</td><td>mapper</td><td class="num">2</td></tr>
 <tr><td>Owner.getAddress()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Owner.getCity()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Owner.getFirstName()</td><td>model</td><td class="num">1</td></tr>
@@ -445,10 +454,12 @@ td {
 <tr><td>PetTypeDto.&lt;init&gt;()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>PetTypeDto.setId(Integer)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>PetTypeDto.setName(String)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>Vet.getId()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.getDate()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.getDescription()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.getId()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.getPet()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>Visit.getVet()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.&lt;init&gt;()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.setDate(LocalDate)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.setDescription(String)</td><td>model</td><td class="num">1</td></tr>
@@ -458,6 +469,9 @@ td {
 <tr><td>VisitDto.setOwnerLastName(String)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.setPetId(Integer)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.setPetName(String)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitDto.setVetId(Integer)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitDto.setVetName(String)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitMapperImpl.vetFullName(Visit) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>mapper</td><td class="num">1</td></tr>
 </tbody>
 </table>
 </div>
@@ -465,10 +479,10 @@ td {
 <details class="row">
 <summary>
 <span class="endpoint"><b class="verb v-GET">GET</b> /api/pets</span>
-<span class="bar"><i class="seg" style="width:84.21%;background:var(--series-2)" data-tip="mapper: 16 decision points"></i></span>
-<span class="value">17</span>
+<span class="bar"><i class="seg" style="width:70.83%;background:var(--series-2)" data-tip="mapper: 17 decision points"></i></span>
+<span class="value">18</span>
 </summary>
-<div class="detail"><p class="meta">PetRestController.listPets() — 47 methods, call depth 6</p>
+<div class="detail"><p class="meta">PetRestController.listPets() — 53 methods, call depth 6</p>
 <table class="flow">
 <thead><tr><th>method</th><th>layer</th><th class="num">CC</th></tr></thead>
 <tbody>
@@ -483,6 +497,7 @@ td {
 <tr><td>VisitMapperImpl.toVisitDto(Visit)</td><td>mapper</td><td class="num">2</td></tr>
 <tr><td>VisitMapperImpl.visitPetId(Visit)</td><td>mapper</td><td class="num">2</td></tr>
 <tr><td>VisitMapperImpl.visitPetName(Visit)</td><td>mapper</td><td class="num">2</td></tr>
+<tr><td>VisitMapperImpl.visitVetId(Visit)</td><td>mapper</td><td class="num">2</td></tr>
 <tr><td>Owner.getFirstName()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Owner.getId()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Owner.getLastName()</td><td>model</td><td class="num">1</td></tr>
@@ -506,10 +521,12 @@ td {
 <tr><td>PetTypeDto.&lt;init&gt;()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>PetTypeDto.setId(Integer)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>PetTypeDto.setName(String)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>Vet.getId()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.getDate()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.getDescription()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.getId()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.getPet()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>Visit.getVet()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.&lt;init&gt;()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.setDate(LocalDate)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.setDescription(String)</td><td>model</td><td class="num">1</td></tr>
@@ -519,6 +536,9 @@ td {
 <tr><td>VisitDto.setOwnerLastName(String)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.setPetId(Integer)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.setPetName(String)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitDto.setVetId(Integer)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitDto.setVetName(String)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitMapperImpl.vetFullName(Visit) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>mapper</td><td class="num">1</td></tr>
 </tbody>
 </table>
 </div>
@@ -526,10 +546,10 @@ td {
 <details class="row">
 <summary>
 <span class="endpoint"><b class="verb v-GET">GET</b> /api/owners/{ownerId}/pets/{petId}</span>
-<span class="bar"><i class="seg" style="width:73.68%;background:var(--series-2)" data-tip="mapper: 14 decision points"></i></span>
-<span class="value">15</span>
+<span class="bar"><i class="seg" style="width:62.50%;background:var(--series-2)" data-tip="mapper: 15 decision points"></i></span>
+<span class="value">16</span>
 </summary>
-<div class="detail"><p class="meta">OwnerRestController.getOwnersPet(int, int) — 48 methods, call depth 5</p>
+<div class="detail"><p class="meta">OwnerRestController.getOwnersPet(int, int) — 54 methods, call depth 5</p>
 <table class="flow">
 <thead><tr><th>method</th><th>layer</th><th class="num">CC</th></tr></thead>
 <tbody>
@@ -543,6 +563,7 @@ td {
 <tr><td>VisitMapperImpl.toVisitDto(Visit)</td><td>mapper</td><td class="num">2</td></tr>
 <tr><td>VisitMapperImpl.visitPetId(Visit)</td><td>mapper</td><td class="num">2</td></tr>
 <tr><td>VisitMapperImpl.visitPetName(Visit)</td><td>mapper</td><td class="num">2</td></tr>
+<tr><td>VisitMapperImpl.visitVetId(Visit)</td><td>mapper</td><td class="num">2</td></tr>
 <tr><td>Owner.getFirstName()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Owner.getId()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Owner.getLastName()</td><td>model</td><td class="num">1</td></tr>
@@ -568,10 +589,12 @@ td {
 <tr><td>PetTypeDto.&lt;init&gt;()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>PetTypeDto.setId(Integer)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>PetTypeDto.setName(String)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>Vet.getId()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.getDate()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.getDescription()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.getId()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.getPet()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>Visit.getVet()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.&lt;init&gt;()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.setDate(LocalDate)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.setDescription(String)</td><td>model</td><td class="num">1</td></tr>
@@ -581,6 +604,9 @@ td {
 <tr><td>VisitDto.setOwnerLastName(String)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.setPetId(Integer)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.setPetName(String)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitDto.setVetId(Integer)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitDto.setVetName(String)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitMapperImpl.vetFullName(Visit) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>mapper</td><td class="num">1</td></tr>
 </tbody>
 </table>
 </div>
@@ -588,10 +614,10 @@ td {
 <details class="row">
 <summary>
 <span class="endpoint"><b class="verb v-GET">GET</b> /api/pets/{petId}</span>
-<span class="bar"><i class="seg" style="width:73.68%;background:var(--series-2)" data-tip="mapper: 14 decision points"></i></span>
-<span class="value">15</span>
+<span class="bar"><i class="seg" style="width:62.50%;background:var(--series-2)" data-tip="mapper: 15 decision points"></i></span>
+<span class="value">16</span>
 </summary>
-<div class="detail"><p class="meta">PetRestController.getPet(int) — 46 methods, call depth 5</p>
+<div class="detail"><p class="meta">PetRestController.getPet(int) — 52 methods, call depth 5</p>
 <table class="flow">
 <thead><tr><th>method</th><th>layer</th><th class="num">CC</th></tr></thead>
 <tbody>
@@ -605,6 +631,7 @@ td {
 <tr><td>VisitMapperImpl.toVisitDto(Visit)</td><td>mapper</td><td class="num">2</td></tr>
 <tr><td>VisitMapperImpl.visitPetId(Visit)</td><td>mapper</td><td class="num">2</td></tr>
 <tr><td>VisitMapperImpl.visitPetName(Visit)</td><td>mapper</td><td class="num">2</td></tr>
+<tr><td>VisitMapperImpl.visitVetId(Visit)</td><td>mapper</td><td class="num">2</td></tr>
 <tr><td>Owner.getFirstName()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Owner.getId()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Owner.getLastName()</td><td>model</td><td class="num">1</td></tr>
@@ -628,10 +655,12 @@ td {
 <tr><td>PetTypeDto.&lt;init&gt;()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>PetTypeDto.setId(Integer)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>PetTypeDto.setName(String)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>Vet.getId()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.getDate()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.getDescription()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.getId()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.getPet()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>Visit.getVet()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.&lt;init&gt;()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.setDate(LocalDate)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.setDescription(String)</td><td>model</td><td class="num">1</td></tr>
@@ -641,6 +670,9 @@ td {
 <tr><td>VisitDto.setOwnerLastName(String)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.setPetId(Integer)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.setPetName(String)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitDto.setVetId(Integer)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitDto.setVetName(String)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitMapperImpl.vetFullName(Visit) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>mapper</td><td class="num">1</td></tr>
 </tbody>
 </table>
 </div>
@@ -648,7 +680,7 @@ td {
 <details class="row">
 <summary>
 <span class="endpoint"><b class="verb v-POST">POST</b> /api/users</span>
-<span class="bar"><i class="seg" style="width:26.32%;background:var(--series-1)" data-tip="controller: 5 decision points"></i><i class="seg" style="width:42.11%;background:var(--series-2)" data-tip="mapper: 8 decision points"></i></span>
+<span class="bar"><i class="seg" style="width:20.83%;background:var(--series-1)" data-tip="controller: 5 decision points"></i><i class="seg" style="width:33.33%;background:var(--series-2)" data-tip="mapper: 8 decision points"></i></span>
 <span class="value">14</span>
 </summary>
 <div class="detail"><p class="meta">UserRestController.addUser(UserDto) — 34 methods, call depth 4</p>
@@ -696,30 +728,32 @@ td {
 <details class="row">
 <summary>
 <span class="endpoint"><b class="verb v-GET">GET</b> /api/visits</span>
-<span class="bar"><i class="seg" style="width:57.89%;background:var(--series-2)" data-tip="mapper: 11 decision points"></i></span>
-<span class="value">12</span>
+<span class="bar"><i class="seg" style="width:41.67%;background:var(--series-2)" data-tip="mapper: 10 decision points"></i></span>
+<span class="value">11</span>
 </summary>
-<div class="detail"><p class="meta">VisitRestController.listVisits() — 28 methods, call depth 4</p>
+<div class="detail"><p class="meta">VisitRestController.listVisits(Pageable) — 33 methods, call depth 3</p>
 <table class="flow">
 <thead><tr><th>method</th><th>layer</th><th class="num">CC</th></tr></thead>
 <tbody>
-<tr><td>VisitMapperImpl.toVisitsDto(List)</td><td>mapper</td><td class="num">3</td></tr>
 <tr><td>VisitMapperImpl.visitPetOwnerFirstName(Visit)</td><td>mapper</td><td class="num">3</td></tr>
 <tr><td>VisitMapperImpl.visitPetOwnerId(Visit)</td><td>mapper</td><td class="num">3</td></tr>
 <tr><td>VisitMapperImpl.visitPetOwnerLastName(Visit)</td><td>mapper</td><td class="num">3</td></tr>
 <tr><td>VisitMapperImpl.toVisitDto(Visit)</td><td>mapper</td><td class="num">2</td></tr>
 <tr><td>VisitMapperImpl.visitPetId(Visit)</td><td>mapper</td><td class="num">2</td></tr>
 <tr><td>VisitMapperImpl.visitPetName(Visit)</td><td>mapper</td><td class="num">2</td></tr>
+<tr><td>VisitMapperImpl.visitVetId(Visit)</td><td>mapper</td><td class="num">2</td></tr>
 <tr><td>Owner.getFirstName()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Owner.getId()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Owner.getLastName()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Pet.getId()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Pet.getName()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Pet.getOwner()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>Vet.getId()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.getDate()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.getDescription()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.getId()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.getPet()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>Visit.getVet()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.&lt;init&gt;()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.setDate(LocalDate)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.setDescription(String)</td><td>model</td><td class="num">1</td></tr>
@@ -729,8 +763,11 @@ td {
 <tr><td>VisitDto.setOwnerLastName(String)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.setPetId(Integer)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.setPetName(String)</td><td>model</td><td class="num">1</td></tr>
-<tr><td>VisitRepository.findAllWithPetAndOwner() <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>repository</td><td class="num">1</td></tr>
-<tr><td>VisitRestController.listVisits()</td><td>controller</td><td class="num">1</td></tr>
+<tr><td>VisitDto.setVetId(Integer)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitDto.setVetName(String)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitMapperImpl.vetFullName(Visit) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>mapper</td><td class="num">1</td></tr>
+<tr><td>VisitRepository.findAllWithPetAndOwner(Pageable) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>repository</td><td class="num">1</td></tr>
+<tr><td>VisitRestController.listVisits(Pageable)</td><td>controller</td><td class="num">1</td></tr>
 </tbody>
 </table>
 </div>
@@ -738,10 +775,10 @@ td {
 <details class="row">
 <summary>
 <span class="endpoint"><b class="verb v-GET">GET</b> /api/visits/{visitId}</span>
-<span class="bar"><i class="seg" style="width:47.37%;background:var(--series-2)" data-tip="mapper: 9 decision points"></i></span>
-<span class="value">10</span>
+<span class="bar"><i class="seg" style="width:41.67%;background:var(--series-2)" data-tip="mapper: 10 decision points"></i></span>
+<span class="value">11</span>
 </summary>
-<div class="detail"><p class="meta">VisitRestController.getVisit(int) — 27 methods, call depth 3</p>
+<div class="detail"><p class="meta">VisitRestController.getVisit(int) — 33 methods, call depth 3</p>
 <table class="flow">
 <thead><tr><th>method</th><th>layer</th><th class="num">CC</th></tr></thead>
 <tbody>
@@ -751,16 +788,19 @@ td {
 <tr><td>VisitMapperImpl.toVisitDto(Visit)</td><td>mapper</td><td class="num">2</td></tr>
 <tr><td>VisitMapperImpl.visitPetId(Visit)</td><td>mapper</td><td class="num">2</td></tr>
 <tr><td>VisitMapperImpl.visitPetName(Visit)</td><td>mapper</td><td class="num">2</td></tr>
+<tr><td>VisitMapperImpl.visitVetId(Visit)</td><td>mapper</td><td class="num">2</td></tr>
 <tr><td>Owner.getFirstName()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Owner.getId()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Owner.getLastName()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Pet.getId()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Pet.getName()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Pet.getOwner()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>Vet.getId()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.getDate()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.getDescription()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.getId()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.getPet()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>Visit.getVet()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.&lt;init&gt;()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.setDate(LocalDate)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.setDescription(String)</td><td>model</td><td class="num">1</td></tr>
@@ -770,6 +810,9 @@ td {
 <tr><td>VisitDto.setOwnerLastName(String)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.setPetId(Integer)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitDto.setPetName(String)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitDto.setVetId(Integer)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitDto.setVetName(String)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitMapperImpl.vetFullName(Visit) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>mapper</td><td class="num">1</td></tr>
 <tr><td>VisitRepository.findById(int) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>repository</td><td class="num">1</td></tr>
 <tr><td>VisitRestController.getVisit(int)</td><td>controller</td><td class="num">1</td></tr>
 </tbody>
@@ -778,11 +821,54 @@ td {
 </details>
 <details class="row">
 <summary>
+<span class="endpoint"><b class="verb v-POST">POST</b> /api/visits</span>
+<span class="bar"><i class="seg" style="width:12.50%;background:var(--series-2)" data-tip="mapper: 3 decision points"></i><i class="seg" style="width:16.67%;background:var(--series-4)" data-tip="model: 4 decision points"></i></span>
+<span class="value">8</span>
+</summary>
+<div class="detail"><p class="meta">VisitRestController.addVisit(VisitDto) — 29 methods, call depth 4</p>
+<table class="flow">
+<thead><tr><th>method</th><th>layer</th><th class="num">CC</th></tr></thead>
+<tbody>
+<tr><td>VisitDatePolicy.requireBookable(LocalDate)</td><td>model</td><td class="num">3</td></tr>
+<tr><td>VisitDatePolicy.requireNotInThePast(LocalDate)</td><td>model</td><td class="num">3</td></tr>
+<tr><td>VisitMapperImpl.toVisit(VisitDto)</td><td>mapper</td><td class="num">2</td></tr>
+<tr><td>VisitMapperImpl.visitDtoToPet(VisitDto)</td><td>mapper</td><td class="num">2</td></tr>
+<tr><td>VisitMapperImpl.visitDtoToVet(VisitDto)</td><td>mapper</td><td class="num">2</td></tr>
+<tr><td>InvalidVisitDateException.&lt;init&gt;(String)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>Pet.&lt;init&gt;()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>Pet.setId(Integer)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>PetRepository.findById(int) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>repository</td><td class="num">1</td></tr>
+<tr><td>Vet.&lt;init&gt;()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>Vet.setId(Integer)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetRepository.findById(int) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>repository</td><td class="num">1</td></tr>
+<tr><td>Visit.&lt;init&gt;()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>Visit.getId()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>Visit.setDate(LocalDate)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>Visit.setDescription(String)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>Visit.setId(Integer)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>Visit.setPet(Pet)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>Visit.setVet(Vet)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitDatePolicy.earliestBookableDate()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitDatePolicy.latestBookableDate()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitDto.getDate()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitDto.getDescription()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitDto.getId()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitDto.getPetId()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitDto.getVetId()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitRepository.save(Visit) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>repository</td><td class="num">1</td></tr>
+<tr><td>VisitRestController.addVisit(VisitDto)</td><td>controller</td><td class="num">1</td></tr>
+<tr><td>VisitRestController.bookVisit(VisitDto)</td><td>controller</td><td class="num">1</td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="row">
+<summary>
 <span class="endpoint"><b class="verb v-GET">GET</b> /api/vets</span>
-<span class="bar"><i class="seg" style="width:31.58%;background:var(--series-2)" data-tip="mapper: 6 decision points"></i></span>
+<span class="bar"><i class="seg" style="width:25.00%;background:var(--series-2)" data-tip="mapper: 6 decision points"></i></span>
 <span class="value">7</span>
 </summary>
-<div class="detail"><p class="meta">VetRestController.listVets() — 22 methods, call depth 5</p>
+<div class="detail"><p class="meta">VetRestController.listVets() — 28 methods, call depth 5</p>
 <table class="flow">
 <thead><tr><th>method</th><th>layer</th><th class="num">CC</th></tr></thead>
 <tbody>
@@ -802,12 +888,18 @@ td {
 <tr><td>Vet.getLastName()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Vet.getSpecialties()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VetDto.&lt;init&gt;()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetDto.getId()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetDto.setAvgRating(Double)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VetDto.setFirstName(String)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VetDto.setId(Integer)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VetDto.setLastName(String)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetDto.setRatingCount(long)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VetDto.setSpecialties(List)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetRatingRepository.countByVetId(int) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>repository</td><td class="num">1</td></tr>
+<tr><td>VetRatingRepository.findAverageStarsByVetId(int) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>repository</td><td class="num">1</td></tr>
 <tr><td>VetRepository.findAll() <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>repository</td><td class="num">1</td></tr>
 <tr><td>VetRestController.listVets()</td><td>controller</td><td class="num">1</td></tr>
+<tr><td>VetRestController.withRatingSummary(VetDto)</td><td>controller</td><td class="num">1</td></tr>
 </tbody>
 </table>
 </div>
@@ -815,7 +907,7 @@ td {
 <details class="row">
 <summary>
 <span class="endpoint"><b class="verb v-POST">POST</b> /api/vets</span>
-<span class="bar"><i class="seg" style="width:5.26%;background:var(--series-1)" data-tip="controller: 1 decision points"></i><i class="seg" style="width:21.05%;background:var(--series-2)" data-tip="mapper: 4 decision points"></i></span>
+<span class="bar"><i class="seg" style="width:4.17%;background:var(--series-1)" data-tip="controller: 1 decision points"></i><i class="seg" style="width:16.67%;background:var(--series-2)" data-tip="mapper: 4 decision points"></i></span>
 <span class="value">6</span>
 </summary>
 <div class="detail"><p class="meta">VetRestController.addVet(VetDto) — 27 methods, call depth 4</p>
@@ -856,7 +948,7 @@ td {
 <details class="row">
 <summary>
 <span class="endpoint"><b class="verb v-PUT">PUT</b> /api/vets/{vetId}</span>
-<span class="bar"><i class="seg" style="width:10.53%;background:var(--series-1)" data-tip="controller: 2 decision points"></i><i class="seg" style="width:15.79%;background:var(--series-2)" data-tip="mapper: 3 decision points"></i></span>
+<span class="bar"><i class="seg" style="width:8.33%;background:var(--series-1)" data-tip="controller: 2 decision points"></i><i class="seg" style="width:12.50%;background:var(--series-2)" data-tip="mapper: 3 decision points"></i></span>
 <span class="value">6</span>
 </summary>
 <div class="detail"><p class="meta">VetRestController.updateVet(int, VetDto) — 25 methods, call depth 3</p>
@@ -895,10 +987,10 @@ td {
 <details class="row">
 <summary>
 <span class="endpoint"><b class="verb v-GET">GET</b> /api/vets/{vetId}</span>
-<span class="bar"><i class="seg" style="width:21.05%;background:var(--series-2)" data-tip="mapper: 4 decision points"></i></span>
+<span class="bar"><i class="seg" style="width:16.67%;background:var(--series-2)" data-tip="mapper: 4 decision points"></i></span>
 <span class="value">5</span>
 </summary>
-<div class="detail"><p class="meta">VetRestController.getVet(int) — 21 methods, call depth 4</p>
+<div class="detail"><p class="meta">VetRestController.getVet(int) — 27 methods, call depth 4</p>
 <table class="flow">
 <thead><tr><th>method</th><th>layer</th><th class="num">CC</th></tr></thead>
 <tbody>
@@ -917,12 +1009,47 @@ td {
 <tr><td>Vet.getLastName()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Vet.getSpecialties()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VetDto.&lt;init&gt;()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetDto.getId()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetDto.setAvgRating(Double)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VetDto.setFirstName(String)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VetDto.setId(Integer)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VetDto.setLastName(String)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetDto.setRatingCount(long)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VetDto.setSpecialties(List)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetRatingRepository.countByVetId(int) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>repository</td><td class="num">1</td></tr>
+<tr><td>VetRatingRepository.findAverageStarsByVetId(int) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>repository</td><td class="num">1</td></tr>
 <tr><td>VetRepository.findById(int) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>repository</td><td class="num">1</td></tr>
 <tr><td>VetRestController.getVet(int)</td><td>controller</td><td class="num">1</td></tr>
+<tr><td>VetRestController.withRatingSummary(VetDto)</td><td>controller</td><td class="num">1</td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="row">
+<summary>
+<span class="endpoint"><b class="verb v-PUT">PUT</b> /api/visits/{visitId}</span>
+<span class="bar"><i class="seg" style="width:16.67%;background:var(--series-4)" data-tip="model: 4 decision points"></i></span>
+<span class="value">5</span>
+</summary>
+<div class="detail"><p class="meta">VisitRestController.updateVisit(int, VisitFieldsDto) — 15 methods, call depth 3</p>
+<table class="flow">
+<thead><tr><th>method</th><th>layer</th><th class="num">CC</th></tr></thead>
+<tbody>
+<tr><td>VisitDatePolicy.requireBookable(LocalDate)</td><td>model</td><td class="num">3</td></tr>
+<tr><td>VisitDatePolicy.requireNotInThePast(LocalDate)</td><td>model</td><td class="num">3</td></tr>
+<tr><td>InvalidVisitDateException.&lt;init&gt;(String)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetRepository.findById(int) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>repository</td><td class="num">1</td></tr>
+<tr><td>Visit.setDate(LocalDate)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>Visit.setDescription(String)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>Visit.setVet(Vet)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitDatePolicy.earliestBookableDate()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitDatePolicy.latestBookableDate()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitFieldsDto.getDate()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitFieldsDto.getDescription()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitFieldsDto.getVetId()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitRepository.findById(int) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>repository</td><td class="num">1</td></tr>
+<tr><td>VisitRepository.save(Visit) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>repository</td><td class="num">1</td></tr>
+<tr><td>VisitRestController.updateVisit(int, VisitFieldsDto)</td><td>controller</td><td class="num">1</td></tr>
 </tbody>
 </table>
 </div>
@@ -930,7 +1057,7 @@ td {
 <details class="row">
 <summary>
 <span class="endpoint"><b class="verb v-GET">GET</b> /api/pettypes</span>
-<span class="bar"><i class="seg" style="width:15.79%;background:var(--series-2)" data-tip="mapper: 3 decision points"></i></span>
+<span class="bar"><i class="seg" style="width:12.50%;background:var(--series-2)" data-tip="mapper: 3 decision points"></i></span>
 <span class="value">4</span>
 </summary>
 <div class="detail"><p class="meta">PetTypeRestController.listPetTypes() — 9 methods, call depth 3</p>
@@ -953,7 +1080,7 @@ td {
 <details class="row">
 <summary>
 <span class="endpoint"><b class="verb v-GET">GET</b> /api/specialties</span>
-<span class="bar"><i class="seg" style="width:15.79%;background:var(--series-2)" data-tip="mapper: 3 decision points"></i></span>
+<span class="bar"><i class="seg" style="width:12.50%;background:var(--series-2)" data-tip="mapper: 3 decision points"></i></span>
 <span class="value">4</span>
 </summary>
 <div class="detail"><p class="meta">SpecialtyRestController.listSpecialties() — 11 methods, call depth 3</p>
@@ -977,8 +1104,37 @@ td {
 </details>
 <details class="row">
 <summary>
+<span class="endpoint"><b class="verb v-GET">GET</b> /api/vets/{vetId}/ratings</span>
+<span class="bar"><i class="seg" style="width:12.50%;background:var(--series-2)" data-tip="mapper: 3 decision points"></i></span>
+<span class="value">4</span>
+</summary>
+<div class="detail"><p class="meta">VetRestController.listRatings(int) — 15 methods, call depth 3</p>
+<table class="flow">
+<thead><tr><th>method</th><th>layer</th><th class="num">CC</th></tr></thead>
+<tbody>
+<tr><td>VetRatingMapperImpl.toVetRatingDtos(List)</td><td>mapper</td><td class="num">3</td></tr>
+<tr><td>VetRatingMapperImpl.toVetRatingDto(VetRating)</td><td>mapper</td><td class="num">2</td></tr>
+<tr><td>VetRating.getAuthorName()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetRating.getCreatedDate()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetRating.getId()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetRating.getStars()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetRating.getText()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetRatingDto.&lt;init&gt;()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetRatingDto.setAuthorName(String)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetRatingDto.setCreatedDate(LocalDateTime)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetRatingDto.setId(Integer)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetRatingDto.setStars(Integer)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetRatingDto.setText(String)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetRatingRepository.findByVetId(int) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>repository</td><td class="num">1</td></tr>
+<tr><td>VetRestController.listRatings(int)</td><td>controller</td><td class="num">1</td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="row">
+<summary>
 <span class="endpoint"><b class="verb v-POST">POST</b> /api/owners/{ownerId}/pets</span>
-<span class="bar"><i class="seg" style="width:10.53%;background:var(--series-2)" data-tip="mapper: 2 decision points"></i></span>
+<span class="bar"><i class="seg" style="width:8.33%;background:var(--series-2)" data-tip="mapper: 2 decision points"></i></span>
 <span class="value">3</span>
 </summary>
 <div class="detail"><p class="meta">OwnerRestController.addPetToOwner(int, PetFieldsDto) — 23 methods, call depth 3</p>
@@ -1014,31 +1170,59 @@ td {
 </details>
 <details class="row">
 <summary>
-<span class="endpoint"><b class="verb v-POST">POST</b> /api/visits</span>
-<span class="bar"><i class="seg" style="width:10.53%;background:var(--series-2)" data-tip="mapper: 2 decision points"></i></span>
+<span class="endpoint"><b class="verb v-POST">POST</b> /api/owners/{ownerId}/pets/{petId}/visits</span>
+<span class="bar"><i class="seg" style="width:8.33%;background:var(--series-2)" data-tip="mapper: 2 decision points"></i></span>
 <span class="value">3</span>
 </summary>
-<div class="detail"><p class="meta">VisitRestController.addVisit(VisitDto) — 17 methods, call depth 4</p>
+<div class="detail"><p class="meta">OwnerRestController.addVisitToOwner(int, int, VisitFieldsDto) — 18 methods, call depth 3</p>
 <table class="flow">
 <thead><tr><th>method</th><th>layer</th><th class="num">CC</th></tr></thead>
 <tbody>
-<tr><td>VisitMapperImpl.toVisit(VisitDto)</td><td>mapper</td><td class="num">2</td></tr>
-<tr><td>VisitMapperImpl.visitDtoToPet(VisitDto)</td><td>mapper</td><td class="num">2</td></tr>
+<tr><td>VisitMapperImpl.toVisit(VisitFieldsDto)</td><td>mapper</td><td class="num">2</td></tr>
+<tr><td>VisitMapperImpl.visitFieldsDtoToVet(VisitFieldsDto)</td><td>mapper</td><td class="num">2</td></tr>
+<tr><td>OwnerRestController.addVisitToOwner(int, int, VisitFieldsDto)</td><td>controller</td><td class="num">1</td></tr>
 <tr><td>Pet.&lt;init&gt;()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Pet.setId(Integer)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>Vet.&lt;init&gt;()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>Vet.setId(Integer)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetRepository.findById(int) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>repository</td><td class="num">1</td></tr>
 <tr><td>Visit.&lt;init&gt;()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.getId()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.setDate(LocalDate)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.setDescription(String)</td><td>model</td><td class="num">1</td></tr>
-<tr><td>Visit.setId(Integer)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.setPet(Pet)</td><td>model</td><td class="num">1</td></tr>
-<tr><td>VisitDto.getDate()</td><td>model</td><td class="num">1</td></tr>
-<tr><td>VisitDto.getDescription()</td><td>model</td><td class="num">1</td></tr>
-<tr><td>VisitDto.getId()</td><td>model</td><td class="num">1</td></tr>
-<tr><td>VisitDto.getPetId()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>Visit.setVet(Vet)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitFieldsDto.getDate()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitFieldsDto.getDescription()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitFieldsDto.getVetId()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitRepository.save(Visit) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>repository</td><td class="num">1</td></tr>
-<tr><td>VisitRestController.addVisit(VisitDto)</td><td>controller</td><td class="num">1</td></tr>
-<tr><td>VisitRestController.bookVisit(VisitDto)</td><td>controller</td><td class="num">1</td></tr>
+</tbody>
+</table>
+</div>
+</details>
+<details class="row">
+<summary>
+<span class="endpoint"><b class="verb v-POST">POST</b> /api/vets/{vetId}/ratings</span>
+<span class="bar"><i class="seg" style="width:8.33%;background:var(--series-2)" data-tip="mapper: 2 decision points"></i></span>
+<span class="value">3</span>
+</summary>
+<div class="detail"><p class="meta">VetRestController.addRating(int, VetRatingDto) — 13 methods, call depth 2</p>
+<table class="flow">
+<thead><tr><th>method</th><th>layer</th><th class="num">CC</th></tr></thead>
+<tbody>
+<tr><td>VetRatingMapperImpl.toVetRating(VetRatingDto)</td><td>mapper</td><td class="num">3</td></tr>
+<tr><td>VetRating.&lt;init&gt;()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetRating.getId()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetRating.setAuthorName(String)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetRating.setStars(int)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetRating.setText(String)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetRating.setVet(Vet)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetRatingDto.getAuthorName()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetRatingDto.getStars()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetRatingDto.getText()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VetRatingRepository.save(VetRating) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>repository</td><td class="num">1</td></tr>
+<tr><td>VetRepository.findById(int) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>repository</td><td class="num">1</td></tr>
+<tr><td>VetRestController.addRating(int, VetRatingDto)</td><td>controller</td><td class="num">1</td></tr>
 </tbody>
 </table>
 </div>
@@ -1046,7 +1230,7 @@ td {
 <details class="row">
 <summary>
 <span class="endpoint"><b class="verb v-POST">POST</b> /api/owners</span>
-<span class="bar"><i class="seg" style="width:5.26%;background:var(--series-2)" data-tip="mapper: 1 decision points"></i></span>
+<span class="bar"><i class="seg" style="width:4.17%;background:var(--series-2)" data-tip="mapper: 1 decision points"></i></span>
 <span class="value">2</span>
 </summary>
 <div class="detail"><p class="meta">OwnerRestController.addOwner(OwnerFieldsDto) — 15 methods, call depth 2</p>
@@ -1074,34 +1258,8 @@ td {
 </details>
 <details class="row">
 <summary>
-<span class="endpoint"><b class="verb v-POST">POST</b> /api/owners/{ownerId}/pets/{petId}/visits</span>
-<span class="bar"><i class="seg" style="width:5.26%;background:var(--series-2)" data-tip="mapper: 1 decision points"></i></span>
-<span class="value">2</span>
-</summary>
-<div class="detail"><p class="meta">OwnerRestController.addVisitToOwner(int, int, VisitFieldsDto) — 12 methods, call depth 2</p>
-<table class="flow">
-<thead><tr><th>method</th><th>layer</th><th class="num">CC</th></tr></thead>
-<tbody>
-<tr><td>VisitMapperImpl.toVisit(VisitFieldsDto)</td><td>mapper</td><td class="num">2</td></tr>
-<tr><td>OwnerRestController.addVisitToOwner(int, int, VisitFieldsDto)</td><td>controller</td><td class="num">1</td></tr>
-<tr><td>Pet.&lt;init&gt;()</td><td>model</td><td class="num">1</td></tr>
-<tr><td>Pet.setId(Integer)</td><td>model</td><td class="num">1</td></tr>
-<tr><td>Visit.&lt;init&gt;()</td><td>model</td><td class="num">1</td></tr>
-<tr><td>Visit.getId()</td><td>model</td><td class="num">1</td></tr>
-<tr><td>Visit.setDate(LocalDate)</td><td>model</td><td class="num">1</td></tr>
-<tr><td>Visit.setDescription(String)</td><td>model</td><td class="num">1</td></tr>
-<tr><td>Visit.setPet(Pet)</td><td>model</td><td class="num">1</td></tr>
-<tr><td>VisitFieldsDto.getDate()</td><td>model</td><td class="num">1</td></tr>
-<tr><td>VisitFieldsDto.getDescription()</td><td>model</td><td class="num">1</td></tr>
-<tr><td>VisitRepository.save(Visit) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>repository</td><td class="num">1</td></tr>
-</tbody>
-</table>
-</div>
-</details>
-<details class="row">
-<summary>
 <span class="endpoint"><b class="verb v-PUT">PUT</b> /api/pets/{petId}</span>
-<span class="bar"><i class="seg" style="width:5.26%;background:var(--series-2)" data-tip="mapper: 1 decision points"></i></span>
+<span class="bar"><i class="seg" style="width:4.17%;background:var(--series-2)" data-tip="mapper: 1 decision points"></i></span>
 <span class="value">2</span>
 </summary>
 <div class="detail"><p class="meta">PetRestController.updatePet(int, PetDto) — 14 methods, call depth 2</p>
@@ -1129,7 +1287,7 @@ td {
 <details class="row">
 <summary>
 <span class="endpoint"><b class="verb v-POST">POST</b> /api/pettypes</span>
-<span class="bar"><i class="seg" style="width:5.26%;background:var(--series-2)" data-tip="mapper: 1 decision points"></i></span>
+<span class="bar"><i class="seg" style="width:4.17%;background:var(--series-2)" data-tip="mapper: 1 decision points"></i></span>
 <span class="value">2</span>
 </summary>
 <div class="detail"><p class="meta">PetTypeRestController.addPetType(PetTypeFieldsDto) — 7 methods, call depth 2</p>
@@ -1150,7 +1308,7 @@ td {
 <details class="row">
 <summary>
 <span class="endpoint"><b class="verb v-GET">GET</b> /api/pettypes/{petTypeId}</span>
-<span class="bar"><i class="seg" style="width:5.26%;background:var(--series-2)" data-tip="mapper: 1 decision points"></i></span>
+<span class="bar"><i class="seg" style="width:4.17%;background:var(--series-2)" data-tip="mapper: 1 decision points"></i></span>
 <span class="value">2</span>
 </summary>
 <div class="detail"><p class="meta">PetTypeRestController.getPetType(int) — 8 methods, call depth 2</p>
@@ -1172,7 +1330,7 @@ td {
 <details class="row">
 <summary>
 <span class="endpoint"><b class="verb v-DELETE">DELETE</b> /api/pettypes/{petTypeId}</span>
-<span class="bar"><i class="seg" style="width:5.26%;background:var(--series-1)" data-tip="controller: 1 decision points"></i></span>
+<span class="bar"><i class="seg" style="width:4.17%;background:var(--series-1)" data-tip="controller: 1 decision points"></i></span>
 <span class="value">2</span>
 </summary>
 <div class="detail"><p class="meta">PetTypeRestController.deletePetType(int) — 3 methods, call depth 1</p>
@@ -1189,7 +1347,7 @@ td {
 <details class="row">
 <summary>
 <span class="endpoint"><b class="verb v-POST">POST</b> /api/specialties</span>
-<span class="bar"><i class="seg" style="width:5.26%;background:var(--series-2)" data-tip="mapper: 1 decision points"></i></span>
+<span class="bar"><i class="seg" style="width:4.17%;background:var(--series-2)" data-tip="mapper: 1 decision points"></i></span>
 <span class="value">2</span>
 </summary>
 <div class="detail"><p class="meta">SpecialtyRestController.addSpecialty(SpecialtyDto) — 12 methods, call depth 2</p>
@@ -1215,7 +1373,7 @@ td {
 <details class="row">
 <summary>
 <span class="endpoint"><b class="verb v-GET">GET</b> /api/specialties/feed</span>
-<span class="bar"><i class="seg" style="width:5.26%;background:var(--series-1)" data-tip="controller: 1 decision points"></i></span>
+<span class="bar"><i class="seg" style="width:4.17%;background:var(--series-1)" data-tip="controller: 1 decision points"></i></span>
 <span class="value">2</span>
 </summary>
 <div class="detail"><p class="meta">SpecialtyFeedController.feed(String) — 9 methods, call depth 3</p>
@@ -1238,7 +1396,7 @@ td {
 <details class="row">
 <summary>
 <span class="endpoint"><b class="verb v-GET">GET</b> /api/specialties/{specialtyId}</span>
-<span class="bar"><i class="seg" style="width:5.26%;background:var(--series-2)" data-tip="mapper: 1 decision points"></i></span>
+<span class="bar"><i class="seg" style="width:4.17%;background:var(--series-2)" data-tip="mapper: 1 decision points"></i></span>
 <span class="value">2</span>
 </summary>
 <div class="detail"><p class="meta">SpecialtyRestController.getSpecialty(int) — 10 methods, call depth 2</p>
@@ -1454,27 +1612,6 @@ td {
 </details>
 <details class="row">
 <summary>
-<span class="endpoint"><b class="verb v-PUT">PUT</b> /api/visits/{visitId}</span>
-<span class="bar"><i class="seg empty" data-tip="No branching anywhere in this flow"></i></span>
-<span class="value">1</span>
-</summary>
-<div class="detail"><p class="meta">VisitRestController.updateVisit(int, VisitFieldsDto) — 7 methods, call depth 1</p>
-<table class="flow">
-<thead><tr><th>method</th><th>layer</th><th class="num">CC</th></tr></thead>
-<tbody>
-<tr><td>Visit.setDate(LocalDate)</td><td>model</td><td class="num">1</td></tr>
-<tr><td>Visit.setDescription(String)</td><td>model</td><td class="num">1</td></tr>
-<tr><td>VisitFieldsDto.getDate()</td><td>model</td><td class="num">1</td></tr>
-<tr><td>VisitFieldsDto.getDescription()</td><td>model</td><td class="num">1</td></tr>
-<tr><td>VisitRepository.findById(int) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>repository</td><td class="num">1</td></tr>
-<tr><td>VisitRepository.save(Visit) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>repository</td><td class="num">1</td></tr>
-<tr><td>VisitRestController.updateVisit(int, VisitFieldsDto)</td><td>controller</td><td class="num">1</td></tr>
-</tbody>
-</table>
-</div>
-</details>
-<details class="row">
-<summary>
 <span class="endpoint"><b class="verb v-DELETE">DELETE</b> /api/visits/{visitId}</span>
 <span class="bar"><i class="seg empty" data-tip="No branching anywhere in this flow"></i></span>
 <span class="value">1</span>
@@ -1496,17 +1633,19 @@ td {
 <details class="row">
 <summary>
 <span class="endpoint"><b class="verb v-MCP">MCP</b> create_visit</span>
-<span class="bar"><i class="seg" style="width:36.84%;background:var(--series-5)" data-tip="other: 7 decision points"></i></span>
-<span class="value">8</span>
+<span class="bar"><i class="seg" style="width:16.67%;background:var(--series-4)" data-tip="model: 4 decision points"></i><i class="seg" style="width:25.00%;background:var(--series-5)" data-tip="other: 6 decision points"></i></span>
+<span class="value">11</span>
 </summary>
-<div class="detail"><p class="meta">PetClinicMcp.createVisit(int, LocalDate, LocalTime, String) — 20 methods, call depth 3</p>
+<div class="detail"><p class="meta">PetClinicMcp.createVisit(int, LocalDate, LocalTime, String) — 24 methods, call depth 3</p>
 <table class="flow">
 <thead><tr><th>method</th><th>layer</th><th class="num">CC</th></tr></thead>
 <tbody>
 <tr><td>PetClinicMcp.createVisit(int, LocalDate, LocalTime, String)</td><td>other</td><td class="num">4</td></tr>
 <tr><td>PetClinicMcp.lambda$requireUnderUpcomingVisitCap$7(LocalDate, Visit)</td><td>other</td><td class="num">3</td></tr>
-<tr><td>PetClinicMcp.requireFutureDate(LocalDate)</td><td>other</td><td class="num">2</td></tr>
+<tr><td>VisitDatePolicy.requireBookable(LocalDate)</td><td>model</td><td class="num">3</td></tr>
+<tr><td>VisitDatePolicy.requireNotInThePast(LocalDate)</td><td>model</td><td class="num">3</td></tr>
 <tr><td>PetClinicMcp.requireUnderUpcomingVisitCap(Pet)</td><td>other</td><td class="num">2</td></tr>
+<tr><td>InvalidVisitDateException.&lt;init&gt;(String)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>McpSecurity.currentOwnerId()</td><td>other</td><td class="num">1</td></tr>
 <tr><td>Owner.getId()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Pet.addVisit(Visit)</td><td>model</td><td class="num">1</td></tr>
@@ -1522,6 +1661,8 @@ td {
 <tr><td>Visit.setDescription(String)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.setPet(Pet)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.setTime(LocalTime)</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitDatePolicy.earliestBookableDate()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitDatePolicy.latestBookableDate()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitRepository.save(Visit) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>repository</td><td class="num">1</td></tr>
 </tbody>
 </table>
@@ -1530,7 +1671,7 @@ td {
 <details class="row">
 <summary>
 <span class="endpoint"><b class="verb v-MCP">MCP</b> call_vet_ambulance</span>
-<span class="bar"><i class="seg" style="width:31.58%;background:var(--series-5)" data-tip="other: 6 decision points"></i></span>
+<span class="bar"><i class="seg" style="width:25.00%;background:var(--series-5)" data-tip="other: 6 decision points"></i></span>
 <span class="value">7</span>
 </summary>
 <div class="detail"><p class="meta">PetClinicMcp.callVetAmbulance(McpSyncRequestContext) — 3 methods, call depth 1</p>
@@ -1547,15 +1688,16 @@ td {
 <details class="row">
 <summary>
 <span class="endpoint"><b class="verb v-MCP">MCP</b> cancel_visit</span>
-<span class="bar"><i class="seg" style="width:10.53%;background:var(--series-5)" data-tip="other: 2 decision points"></i></span>
-<span class="value">3</span>
+<span class="bar"><i class="seg" style="width:8.33%;background:var(--series-4)" data-tip="model: 2 decision points"></i><i class="seg" style="width:4.17%;background:var(--series-5)" data-tip="other: 1 decision points"></i></span>
+<span class="value">4</span>
 </summary>
-<div class="detail"><p class="meta">PetClinicMcp.cancelVisit(LocalDate) — 13 methods, call depth 2</p>
+<div class="detail"><p class="meta">PetClinicMcp.cancelVisit(LocalDate) — 15 methods, call depth 2</p>
 <table class="flow">
 <thead><tr><th>method</th><th>layer</th><th class="num">CC</th></tr></thead>
 <tbody>
+<tr><td>VisitDatePolicy.requireNotInThePast(LocalDate)</td><td>model</td><td class="num">3</td></tr>
 <tr><td>PetClinicMcp.cancelVisit(LocalDate)</td><td>other</td><td class="num">2</td></tr>
-<tr><td>PetClinicMcp.requireFutureDate(LocalDate)</td><td>other</td><td class="num">2</td></tr>
+<tr><td>InvalidVisitDateException.&lt;init&gt;(String)</td><td>model</td><td class="num">1</td></tr>
 <tr><td>McpSecurity.currentOwnerId()</td><td>other</td><td class="num">1</td></tr>
 <tr><td>Owner.getPets()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>OwnerRepository.findByIdFetchingPets(int) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>repository</td><td class="num">1</td></tr>
@@ -1566,6 +1708,7 @@ td {
 <tr><td>PetClinicMcp.lambda$cancelVisit$6(Visit)</td><td>other</td><td class="num">1</td></tr>
 <tr><td>Visit.getDate()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>Visit.getPet()</td><td>model</td><td class="num">1</td></tr>
+<tr><td>VisitDatePolicy.earliestBookableDate()</td><td>model</td><td class="num">1</td></tr>
 <tr><td>VisitRepository.delete(Visit) <span class="tag" data-tip="No implementation in target/classes — generated at runtime (Spring Data) or external. Counted as 1.">runtime</span></td><td>repository</td><td class="num">1</td></tr>
 </tbody>
 </table>
@@ -1574,7 +1717,7 @@ td {
 <details class="row">
 <summary>
 <span class="endpoint"><b class="verb v-MCP">MCP</b> list_visits</span>
-<span class="bar"><i class="seg" style="width:10.53%;background:var(--series-5)" data-tip="other: 2 decision points"></i></span>
+<span class="bar"><i class="seg" style="width:8.33%;background:var(--series-5)" data-tip="other: 2 decision points"></i></span>
 <span class="value">3</span>
 </summary>
 <div class="detail"><p class="meta">PetClinicMcp.listVisits() — 13 methods, call depth 1</p>
@@ -1601,7 +1744,7 @@ td {
 <details class="row">
 <summary>
 <span class="endpoint"><b class="verb v-MCP">MCP</b> get_owner_profile</span>
-<span class="bar"><i class="seg" style="width:5.26%;background:var(--series-5)" data-tip="other: 1 decision points"></i></span>
+<span class="bar"><i class="seg" style="width:4.17%;background:var(--series-5)" data-tip="other: 1 decision points"></i></span>
 <span class="value">2</span>
 </summary>
 <div class="detail"><p class="meta">PetClinicMcp.getOwnerProfile() — 16 methods, call depth 2</p>
@@ -1633,28 +1776,31 @@ td {
 <table class="summary">
 <thead><tr><th>kind</th><th>entry point</th><th>handler</th><th class="num">flow CC</th><th class="num">methods</th><th class="num">depth</th></tr></thead>
 <tbody>
-<tr><td>http</td><td><b class="verb v-GET">GET</b> /api/owners</td><td>OwnerRestController.listOwners(String)</td><td class="num">20</td><td class="num">61</td><td class="num">8</td></tr>
-<tr><td>http</td><td><b class="verb v-GET">GET</b> /api/owners/{ownerId}</td><td>OwnerRestController.getOwner(int)</td><td class="num">18</td><td class="num">60</td><td class="num">7</td></tr>
-<tr><td>http</td><td><b class="verb v-GET">GET</b> /api/pets</td><td>PetRestController.listPets()</td><td class="num">17</td><td class="num">47</td><td class="num">6</td></tr>
-<tr><td>http</td><td><b class="verb v-GET">GET</b> /api/owners/{ownerId}/pets/{petId}</td><td>OwnerRestController.getOwnersPet(int, int)</td><td class="num">15</td><td class="num">48</td><td class="num">5</td></tr>
-<tr><td>http</td><td><b class="verb v-GET">GET</b> /api/pets/{petId}</td><td>PetRestController.getPet(int)</td><td class="num">15</td><td class="num">46</td><td class="num">5</td></tr>
+<tr><td>http</td><td><b class="verb v-GET">GET</b> /api/owners</td><td>OwnerRestController.listOwners(String, int, int, String)</td><td class="num">25</td><td class="num">69</td><td class="num">8</td></tr>
+<tr><td>http</td><td><b class="verb v-GET">GET</b> /api/owners/{ownerId}</td><td>OwnerRestController.getOwner(int)</td><td class="num">19</td><td class="num">66</td><td class="num">7</td></tr>
+<tr><td>http</td><td><b class="verb v-GET">GET</b> /api/pets</td><td>PetRestController.listPets()</td><td class="num">18</td><td class="num">53</td><td class="num">6</td></tr>
+<tr><td>http</td><td><b class="verb v-GET">GET</b> /api/owners/{ownerId}/pets/{petId}</td><td>OwnerRestController.getOwnersPet(int, int)</td><td class="num">16</td><td class="num">54</td><td class="num">5</td></tr>
+<tr><td>http</td><td><b class="verb v-GET">GET</b> /api/pets/{petId}</td><td>PetRestController.getPet(int)</td><td class="num">16</td><td class="num">52</td><td class="num">5</td></tr>
 <tr><td>http</td><td><b class="verb v-POST">POST</b> /api/users</td><td>UserRestController.addUser(UserDto)</td><td class="num">14</td><td class="num">34</td><td class="num">4</td></tr>
-<tr><td>http</td><td><b class="verb v-GET">GET</b> /api/visits</td><td>VisitRestController.listVisits()</td><td class="num">12</td><td class="num">28</td><td class="num">4</td></tr>
-<tr><td>http</td><td><b class="verb v-GET">GET</b> /api/visits/{visitId}</td><td>VisitRestController.getVisit(int)</td><td class="num">10</td><td class="num">27</td><td class="num">3</td></tr>
-<tr><td>mcp</td><td><b class="verb v-MCP">MCP</b> create_visit</td><td>PetClinicMcp.createVisit(int, LocalDate, LocalTime, String)</td><td class="num">8</td><td class="num">20</td><td class="num">3</td></tr>
-<tr><td>http</td><td><b class="verb v-GET">GET</b> /api/vets</td><td>VetRestController.listVets()</td><td class="num">7</td><td class="num">22</td><td class="num">5</td></tr>
+<tr><td>http</td><td><b class="verb v-GET">GET</b> /api/visits</td><td>VisitRestController.listVisits(Pageable)</td><td class="num">11</td><td class="num">33</td><td class="num">3</td></tr>
+<tr><td>http</td><td><b class="verb v-GET">GET</b> /api/visits/{visitId}</td><td>VisitRestController.getVisit(int)</td><td class="num">11</td><td class="num">33</td><td class="num">3</td></tr>
+<tr><td>mcp</td><td><b class="verb v-MCP">MCP</b> create_visit</td><td>PetClinicMcp.createVisit(int, LocalDate, LocalTime, String)</td><td class="num">11</td><td class="num">24</td><td class="num">3</td></tr>
+<tr><td>http</td><td><b class="verb v-POST">POST</b> /api/visits</td><td>VisitRestController.addVisit(VisitDto)</td><td class="num">8</td><td class="num">29</td><td class="num">4</td></tr>
+<tr><td>http</td><td><b class="verb v-GET">GET</b> /api/vets</td><td>VetRestController.listVets()</td><td class="num">7</td><td class="num">28</td><td class="num">5</td></tr>
 <tr><td>mcp</td><td><b class="verb v-MCP">MCP</b> call_vet_ambulance</td><td>PetClinicMcp.callVetAmbulance(McpSyncRequestContext)</td><td class="num">7</td><td class="num">3</td><td class="num">1</td></tr>
 <tr><td>http</td><td><b class="verb v-POST">POST</b> /api/vets</td><td>VetRestController.addVet(VetDto)</td><td class="num">6</td><td class="num">27</td><td class="num">4</td></tr>
 <tr><td>http</td><td><b class="verb v-PUT">PUT</b> /api/vets/{vetId}</td><td>VetRestController.updateVet(int, VetDto)</td><td class="num">6</td><td class="num">25</td><td class="num">3</td></tr>
-<tr><td>http</td><td><b class="verb v-GET">GET</b> /api/vets/{vetId}</td><td>VetRestController.getVet(int)</td><td class="num">5</td><td class="num">21</td><td class="num">4</td></tr>
+<tr><td>http</td><td><b class="verb v-GET">GET</b> /api/vets/{vetId}</td><td>VetRestController.getVet(int)</td><td class="num">5</td><td class="num">27</td><td class="num">4</td></tr>
+<tr><td>http</td><td><b class="verb v-PUT">PUT</b> /api/visits/{visitId}</td><td>VisitRestController.updateVisit(int, VisitFieldsDto)</td><td class="num">5</td><td class="num">15</td><td class="num">3</td></tr>
 <tr><td>http</td><td><b class="verb v-GET">GET</b> /api/pettypes</td><td>PetTypeRestController.listPetTypes()</td><td class="num">4</td><td class="num">9</td><td class="num">3</td></tr>
 <tr><td>http</td><td><b class="verb v-GET">GET</b> /api/specialties</td><td>SpecialtyRestController.listSpecialties()</td><td class="num">4</td><td class="num">11</td><td class="num">3</td></tr>
+<tr><td>http</td><td><b class="verb v-GET">GET</b> /api/vets/{vetId}/ratings</td><td>VetRestController.listRatings(int)</td><td class="num">4</td><td class="num">15</td><td class="num">3</td></tr>
+<tr><td>mcp</td><td><b class="verb v-MCP">MCP</b> cancel_visit</td><td>PetClinicMcp.cancelVisit(LocalDate)</td><td class="num">4</td><td class="num">15</td><td class="num">2</td></tr>
 <tr><td>http</td><td><b class="verb v-POST">POST</b> /api/owners/{ownerId}/pets</td><td>OwnerRestController.addPetToOwner(int, PetFieldsDto)</td><td class="num">3</td><td class="num">23</td><td class="num">3</td></tr>
-<tr><td>http</td><td><b class="verb v-POST">POST</b> /api/visits</td><td>VisitRestController.addVisit(VisitDto)</td><td class="num">3</td><td class="num">17</td><td class="num">4</td></tr>
-<tr><td>mcp</td><td><b class="verb v-MCP">MCP</b> cancel_visit</td><td>PetClinicMcp.cancelVisit(LocalDate)</td><td class="num">3</td><td class="num">13</td><td class="num">2</td></tr>
+<tr><td>http</td><td><b class="verb v-POST">POST</b> /api/owners/{ownerId}/pets/{petId}/visits</td><td>OwnerRestController.addVisitToOwner(int, int, VisitFieldsDto)</td><td class="num">3</td><td class="num">18</td><td class="num">3</td></tr>
+<tr><td>http</td><td><b class="verb v-POST">POST</b> /api/vets/{vetId}/ratings</td><td>VetRestController.addRating(int, VetRatingDto)</td><td class="num">3</td><td class="num">13</td><td class="num">2</td></tr>
 <tr><td>mcp</td><td><b class="verb v-MCP">MCP</b> list_visits</td><td>PetClinicMcp.listVisits()</td><td class="num">3</td><td class="num">13</td><td class="num">1</td></tr>
 <tr><td>http</td><td><b class="verb v-POST">POST</b> /api/owners</td><td>OwnerRestController.addOwner(OwnerFieldsDto)</td><td class="num">2</td><td class="num">15</td><td class="num">2</td></tr>
-<tr><td>http</td><td><b class="verb v-POST">POST</b> /api/owners/{ownerId}/pets/{petId}/visits</td><td>OwnerRestController.addVisitToOwner(int, int, VisitFieldsDto)</td><td class="num">2</td><td class="num">12</td><td class="num">2</td></tr>
 <tr><td>http</td><td><b class="verb v-PUT">PUT</b> /api/pets/{petId}</td><td>PetRestController.updatePet(int, PetDto)</td><td class="num">2</td><td class="num">14</td><td class="num">2</td></tr>
 <tr><td>http</td><td><b class="verb v-POST">POST</b> /api/pettypes</td><td>PetTypeRestController.addPetType(PetTypeFieldsDto)</td><td class="num">2</td><td class="num">7</td><td class="num">2</td></tr>
 <tr><td>http</td><td><b class="verb v-GET">GET</b> /api/pettypes/{petTypeId}</td><td>PetTypeRestController.getPetType(int)</td><td class="num">2</td><td class="num">8</td><td class="num">2</td></tr>
@@ -1673,7 +1819,6 @@ td {
 <tr><td>http</td><td><b class="verb v-PUT">PUT</b> /api/specialties/{specialtyId}</td><td>SpecialtyRestController.updateSpecialty(int, SpecialtyDto)</td><td class="num">1</td><td class="num">8</td><td class="num">1</td></tr>
 <tr><td>http</td><td><b class="verb v-DELETE">DELETE</b> /api/specialties/{specialtyId}</td><td>SpecialtyRestController.deleteSpecialty(int)</td><td class="num">1</td><td class="num">4</td><td class="num">1</td></tr>
 <tr><td>http</td><td><b class="verb v-DELETE">DELETE</b> /api/vets/{vetId}</td><td>VetRestController.deleteVet(int)</td><td class="num">1</td><td class="num">3</td><td class="num">1</td></tr>
-<tr><td>http</td><td><b class="verb v-PUT">PUT</b> /api/visits/{visitId}</td><td>VisitRestController.updateVisit(int, VisitFieldsDto)</td><td class="num">1</td><td class="num">7</td><td class="num">1</td></tr>
 <tr><td>http</td><td><b class="verb v-DELETE">DELETE</b> /api/visits/{visitId}</td><td>VisitRestController.deleteVisit(int)</td><td class="num">1</td><td class="num">3</td><td class="num">1</td></tr>
 </tbody>
 </table>

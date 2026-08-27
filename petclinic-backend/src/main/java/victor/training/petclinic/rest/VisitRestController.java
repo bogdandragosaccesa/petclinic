@@ -1,16 +1,20 @@
 package victor.training.petclinic.rest;
 
 import io.opentelemetry.instrumentation.annotations.WithSpan;
-import io.swagger.v3.oas.annotations.media.ArraySchema;
-import io.swagger.v3.oas.annotations.media.Content;
-import io.swagger.v3.oas.annotations.media.ExampleObject;
-import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import victor.training.petclinic.mapper.VisitMapper;
+import victor.training.petclinic.domain.Vet;
 import victor.training.petclinic.domain.Visit;
+import victor.training.petclinic.domain.VisitDatePolicy;
+import victor.training.petclinic.repository.PetRepository;
+import victor.training.petclinic.repository.VetRepository;
 import victor.training.petclinic.repository.VisitRepository;
 import victor.training.petclinic.rest.dto.VisitDto;
 import victor.training.petclinic.rest.dto.VisitFieldsDto;
@@ -19,24 +23,21 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.util.UriComponentsBuilder;
 
-import java.util.List;
-
 @RestController
 @RequestMapping("/api/visits")
 @RequiredArgsConstructor
 @PreAuthorize("hasRole(@roles.OWNER_ADMIN)")
 public class VisitRestController {
     private final VisitRepository visitRepository;
+    private final VetRepository vetRepository;
     private final VisitMapper visitMapper;
+    private final PetRepository petRepository;
 
     @GetMapping
-    @ApiResponse(responseCode = "200", description = "OK",
-            content = @Content(mediaType = "application/json",
-                    array = @ArraySchema(schema = @Schema(implementation = VisitDto.class)),
-                    examples = @ExampleObject(name = "sample", value = ApiExamples.VISITS)))
-    public List<VisitDto> listVisits() {
-        List<Visit> visits = visitRepository.findAllWithPetAndOwner();
-        return visitMapper.toVisitsDto(visits);
+    public Page<VisitDto> listVisits(@ParameterObject @PageableDefault(size = 10, sort = {"date", "id"},
+            direction = Sort.Direction.DESC) Pageable pageable) {
+        Page<Visit> visits = visitRepository.findAllWithPetAndOwner(pageable);
+        return visits.map(visitMapper::toVisitDto);
     }
 
     @GetMapping("{visitId}")
@@ -60,7 +61,11 @@ public class VisitRestController {
     // repository-only, no-service-layer house style.
     @WithSpan("book-visit")
     private int bookVisit(VisitDto visitDto) {
+        // 404s on an unknown pet before any date rule is applied
+        petRepository.findById(visitDto.getPetId()).orElseThrow();
+        VisitDatePolicy.requireBookable(visitDto.getDate());
         Visit visit = visitMapper.toVisit(visitDto);
+        visit.setVet(vetRepository.findById(visitDto.getVetId()).orElseThrow());
         visitRepository.save(visit);
         return visit.getId();
     }
@@ -68,8 +73,11 @@ public class VisitRestController {
     @PutMapping("{visitId}")
     public void updateVisit(@PathVariable int visitId, @RequestBody @Validated VisitFieldsDto visitDto) {
         Visit currentVisit = visitRepository.findById(visitId).orElseThrow();
+        VisitDatePolicy.requireBookable(visitDto.getDate());
+        Vet vet = vetRepository.findById(visitDto.getVetId()).orElseThrow();
         currentVisit.setDate(visitDto.getDate());
         currentVisit.setDescription(visitDto.getDescription());
+        currentVisit.setVet(vet);
         visitRepository.save(currentVisit);
     }
 

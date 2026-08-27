@@ -6,13 +6,17 @@ import {CommonModule} from '@angular/common';
 import {By} from '@angular/platform-browser';
 
 import {VisitsPageComponent} from './visits-page.component';
-import {VisitService} from '../visit.service';
+import {VisitService, Page} from '../visit.service';
 import {Visit} from '../visit';
 
 class VisitServiceStub {
-  getVisits(): Observable<Visit[]> {
+  getVisits(page: number = 0, size: number = 10): Observable<Page<Visit>> {
     return of();
   }
+}
+
+function pageOf(visits: Visit[], number = 0, totalPages = 1, totalElements = visits.length): Page<Visit> {
+  return {content: visits, number, totalPages, totalElements, size: 10};
 }
 
 describe('VisitsPageComponent', () => {
@@ -55,7 +59,7 @@ describe('VisitsPageComponent', () => {
   });
 
   it('loads and sorts visits descending by date', waitForAsync(() => {
-    spyOn(visitService, 'getVisits').and.returnValue(of(visits));
+    spyOn(visitService, 'getVisits').and.returnValue(of(pageOf(visits)));
     fixture.detectChanges();
     fixture.whenStable().then(() => {
       const dates = component.visits.map(v => v.date);
@@ -64,7 +68,7 @@ describe('VisitsPageComponent', () => {
   }));
 
   it('shows "No visits found." when service returns empty list', waitForAsync(() => {
-    spyOn(visitService, 'getVisits').and.returnValue(of([]));
+    spyOn(visitService, 'getVisits').and.returnValue(of(pageOf([], 0, 0, 0)));
     fixture.detectChanges();
     fixture.whenStable().then(() => {
       fixture.detectChanges();
@@ -74,7 +78,7 @@ describe('VisitsPageComponent', () => {
   }));
 
   it('renders owner cell as a link to /owners/{ownerId}', waitForAsync(() => {
-    spyOn(visitService, 'getVisits').and.returnValue(of(visits));
+    spyOn(visitService, 'getVisits').and.returnValue(of(pageOf(visits)));
     fixture.detectChanges();
     fixture.whenStable().then(() => {
       fixture.detectChanges();
@@ -82,6 +86,63 @@ describe('VisitsPageComponent', () => {
       expect(links.length).toBe(visits.length);
       expect(links[0].attributes['ng-reflect-router-link'] || links[0].nativeElement.getAttribute('href'))
         .toContain('/owners/');
+    });
+  }));
+
+  it('disables Previous and enables Next on the first of multiple pages', waitForAsync(() => {
+    spyOn(visitService, 'getVisits').and.returnValue(of(pageOf(visits, 0, 3, 25)));
+    fixture.detectChanges();
+    fixture.whenStable().then(() => {
+      fixture.detectChanges();
+      const prevBtn = fixture.debugElement.query(By.css('#prevPageBtn')).nativeElement;
+      const nextBtn = fixture.debugElement.query(By.css('#nextPageBtn')).nativeElement;
+      expect(prevBtn.disabled).toBeTrue();
+      expect(nextBtn.disabled).toBeFalse();
+    });
+  }));
+
+  it('disables Next and enables Previous on the last page', waitForAsync(() => {
+    spyOn(visitService, 'getVisits').and.returnValue(of(pageOf(visits, 2, 3, 25)));
+    fixture.detectChanges();
+    fixture.whenStable().then(() => {
+      fixture.detectChanges();
+      const prevBtn = fixture.debugElement.query(By.css('#prevPageBtn')).nativeElement;
+      const nextBtn = fixture.debugElement.query(By.css('#nextPageBtn')).nativeElement;
+      expect(prevBtn.disabled).toBeFalse();
+      expect(nextBtn.disabled).toBeTrue();
+    });
+  }));
+
+  it('disables both controls when there is only one page', waitForAsync(() => {
+    spyOn(visitService, 'getVisits').and.returnValue(of(pageOf(visits, 0, 1, visits.length)));
+    fixture.detectChanges();
+    fixture.whenStable().then(() => {
+      fixture.detectChanges();
+      const prevBtn = fixture.debugElement.query(By.css('#prevPageBtn')).nativeElement;
+      const nextBtn = fixture.debugElement.query(By.css('#nextPageBtn')).nativeElement;
+      expect(prevBtn.disabled).toBeTrue();
+      expect(nextBtn.disabled).toBeTrue();
+    });
+  }));
+
+  it('nextPage() requests the following page', waitForAsync(() => {
+    const spy = spyOn(visitService, 'getVisits').and.returnValue(of(pageOf(visits, 0, 3, 25)));
+    fixture.detectChanges();
+    fixture.whenStable().then(() => {
+      spy.and.returnValue(of(pageOf(visits, 1, 3, 25)));
+      component.nextPage();
+      expect(spy).toHaveBeenCalledWith(1, 10);
+      expect(component.currentPage).toBe(1);
+    });
+  }));
+
+  it('previousPage() does nothing on the first page', waitForAsync(() => {
+    const spy = spyOn(visitService, 'getVisits').and.returnValue(of(pageOf(visits, 0, 3, 25)));
+    fixture.detectChanges();
+    fixture.whenStable().then(() => {
+      spy.calls.reset();
+      component.previousPage();
+      expect(spy).not.toHaveBeenCalled();
     });
   }));
 });

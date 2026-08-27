@@ -15,6 +15,8 @@ public interface VetMapper {
     @Mapping(target = "id", ignore = true)
     Vet toVet(VetFieldsDto vetFieldsDto);
 
+    @Mapping(target = "avgRating", ignore = true)
+    @Mapping(target = "ratingCount", ignore = true)
     VetDto toVetDto(Vet vet);
 
     List<VetDto> toVetDtos(List<Vet> vets);

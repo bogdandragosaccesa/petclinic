@@ -1,0 +1,27 @@
+<div class="container-fluid">
+  <div class="container xd-container">
+    <h2>Reviews for {{ vet?.firstName }} {{ vet?.lastName }}</h2>
+
+    <table id="vet_reviews" class="table table-striped" *ngIf="ratings.length > 0; else noReviews">
+      <thead>
+      <tr>
+        <th>Stars</th>
+        <th>Feedback</th>
+        <th>Author</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let rating of ratings">
+        <td>{{ rating.stars }} ★</td>
+        <td>{{ rating.text }}</td>
+        <td>{{ rating.authorName }}</td>
+      </tr>
+      </tbody>
+    </table>
+    <ng-template #noReviews>
+      <p>No reviews yet.</p>
+    </ng-template>
+
+    <button class="btn btn-default" (click)="gotoVetList()">&lt; Back</button>
+  </div>
+</div>

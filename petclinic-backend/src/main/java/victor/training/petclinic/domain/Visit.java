@@ -31,4 +31,9 @@ public class Visit {
     @JoinColumn(name = "pet_id")
     private Pet pet;
 
+    /** The vet who attended this consultation; null on legacy rows recorded before this field existed. */
+    @ManyToOne
+    @JoinColumn(name = "vet_id")
+    private Vet vet;
+
 }
