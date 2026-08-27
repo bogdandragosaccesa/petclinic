@@ -317,6 +317,7 @@ public class VisitTest {
         newVisit.setPetId(petId);
         newVisit.setDate(PetTest.BIRTH_DATE.minusDays(1));
         newVisit.setDescription("too early");
+        newVisit.setVetId(vetId);
 
         mockMvc.perform(post("/api/visits")
                 .content(mapper.writeValueAsString(newVisit))
@@ -333,6 +334,7 @@ public class VisitTest {
         newVisit.setPetId(petId);
         newVisit.setDate(PetTest.BIRTH_DATE);
         newVisit.setDescription("first checkup");
+        newVisit.setVetId(vetId);
 
         mockMvc.perform(post("/api/visits")
                 .content(mapper.writeValueAsString(newVisit))
@@ -349,6 +351,7 @@ public class VisitTest {
         newVisit.setPetId(petId);
         newVisit.setDate(LocalDate.now().plusYears(1).plusDays(1));
         newVisit.setDescription("too far ahead");
+        newVisit.setVetId(vetId);
 
         mockMvc.perform(post("/api/visits")
                 .content(mapper.writeValueAsString(newVisit))
@@ -365,6 +368,7 @@ public class VisitTest {
         newVisit.setPetId(petId);
         newVisit.setDate(LocalDate.now().plusYears(1));
         newVisit.setDescription("far future checkup");
+        newVisit.setVetId(vetId);
 
         mockMvc.perform(post("/api/visits")
                 .content(mapper.writeValueAsString(newVisit))
@@ -380,6 +384,7 @@ public class VisitTest {
         VisitFieldsDto update = new VisitFieldsDto();
         update.setDate(PetTest.BIRTH_DATE.minusDays(1));
         update.setDescription("updated description");
+        update.setVetId(vetId);
 
         mockMvc.perform(put("/api/visits/" + visitId)
                 .content(mapper.writeValueAsString(update))
@@ -394,6 +399,7 @@ public class VisitTest {
         VisitFieldsDto update = new VisitFieldsDto();
         update.setDate(LocalDate.now().plusYears(1).plusDays(1));
         update.setDescription("updated description");
+        update.setVetId(vetId);
 
         mockMvc.perform(put("/api/visits/" + visitId)
                 .content(mapper.writeValueAsString(update))
@@ -408,6 +414,7 @@ public class VisitTest {
         VisitFieldsDto update = new VisitFieldsDto();
         update.setDate(LocalDate.now().plusYears(1));
         update.setDescription("updated description");
+        update.setVetId(vetId);
 
         mockMvc.perform(put("/api/visits/" + visitId)
                 .content(mapper.writeValueAsString(update))

@@ -20,7 +20,7 @@ public interface VisitRepository extends Repository<Visit, Integer> {
     @Query("SELECT v FROM Visit v JOIN FETCH v.pet p JOIN FETCH p.owner LEFT JOIN FETCH v.vet")
     List<Visit> findAllWithPetAndOwner();
 
-    @Query(value = "SELECT v FROM Visit v JOIN FETCH v.pet p JOIN FETCH p.owner",
+    @Query(value = "SELECT v FROM Visit v JOIN FETCH v.pet p JOIN FETCH p.owner LEFT JOIN FETCH v.vet",
             countQuery = "SELECT count(v) FROM Visit v")
     Page<Visit> findAllWithPetAndOwner(Pageable pageable);
 

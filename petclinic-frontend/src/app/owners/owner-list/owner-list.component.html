@@ -28,7 +28,7 @@
     </div>
 
     <div *ngIf="!isLoading">
-      <div *ngIf="owners.length === 0">No owners with LastName starting with "{{lastName}}"</div>
+      <div *ngIf="owners.length === 0">No owners matching "{{lastName}}"</div>
 
       <div class="table-responsive" id="ownersTable" *ngIf="owners.length > 0">
         <table mat-table [dataSource]="owners" matSort (matSortChange)="loadOwners()"
