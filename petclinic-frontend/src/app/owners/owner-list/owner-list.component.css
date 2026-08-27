@@ -55,6 +55,12 @@ display:none;
   width: auto;
 }
 
+.owners-loading {
+  display: flex;
+  justify-content: center;
+  padding: 24px 0;
+}
+
 @media (max-width: 576px) {
   #nameGroup {
     flex-direction: column;
