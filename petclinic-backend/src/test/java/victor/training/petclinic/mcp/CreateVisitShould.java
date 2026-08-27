@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.Optional;
 
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayNameGeneration;
 import org.junit.jupiter.api.Nested;
@@ -123,6 +124,15 @@ class CreateVisitShould {
         }
 
         @Test
+        void theDateIsMoreThanAYearAhead() {
+            givenThePetExists();
+
+            assertThatThrownBy(() -> petClinicMcp.createVisit(PET_ID, LocalDate.now().plusYears(1).plusDays(1),
+                    morning, "Vaccination"))
+                    .hasMessageContaining("more than 1 year in the future");
+        }
+
+        @Test
         void theTimeHasAlreadyPassedToday() {
             givenThePetExists();
             // today is an allowed date, but midnight is in the past for the whole of it
@@ -186,6 +196,41 @@ class CreateVisitShould {
                     .contains("id=" + NEW_VISIT_ID)
                     .contains("Rex")
                     .contains(nextWeek.toString());
+        }
+
+        @Test
+        void acceptTomorrowAsTheDayAfterTheInclusiveLowerBound() {
+            LocalDate tomorrow = LocalDate.now().plusDays(1);
+
+            petClinicMcp.createVisit(PET_ID, tomorrow, morning, "Vaccination");
+
+            ArgumentCaptor<Visit> saved = ArgumentCaptor.forClass(Visit.class);
+            verify(visitRepository).save(saved.capture());
+            assertThat(saved.getValue().getDate()).isEqualTo(tomorrow);
+        }
+
+        @Test
+        void acceptExactlyOneYearAheadAsTheInclusiveUpperBound() {
+            LocalDate horizon = LocalDate.now().plusYears(1);
+
+            petClinicMcp.createVisit(PET_ID, horizon, morning, "Vaccination");
+
+            ArgumentCaptor<Visit> saved = ArgumentCaptor.forClass(Visit.class);
+            verify(visitRepository).save(saved.capture());
+            assertThat(saved.getValue().getDate()).isEqualTo(horizon);
+        }
+
+        @Test
+        void acceptTodayWhenTheTimeHasNotPassedYet() {
+            // today is the inclusive lower bound; the time-of-day guard still applies, so aim at 23:59
+            Assumptions.assumeTrue(LocalTime.now().isBefore(LocalTime.of(23, 58)));
+            LocalDate today = LocalDate.now();
+
+            petClinicMcp.createVisit(PET_ID, today, LocalTime.of(23, 59), "Vaccination");
+
+            ArgumentCaptor<Visit> saved = ArgumentCaptor.forClass(Visit.class);
+            verify(visitRepository).save(saved.capture());
+            assertThat(saved.getValue().getDate()).isEqualTo(today);
         }
     }
 

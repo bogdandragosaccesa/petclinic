@@ -4,13 +4,15 @@ Feature: Visits
     Given an owner "Peter McTavish" with a "dog" pet "Samantha"
     And a vet "James Carter"
 
+  # A visit is an appointment: dates are relative to today, never hard-coded, so
+  # these scenarios do not rot into the past and start hitting the 400 rule.
   Scenario: Schedule a visit for a pet
-    When I schedule a visit for "Samantha" with vet "James Carter" on "2026-05-10" with description "rabies shot"
+    When I schedule a visit for "Samantha" with vet "James Carter" on "today+30d" with description "rabies shot"
     Then the response status is 201
     And "Samantha" has 1 visit with description "rabies shot"
 
   Scenario: Edit a visit description
-    Given a visit for "Samantha" with vet "James Carter" on "2026-04-01" described as "checkup"
+    Given a visit for "Samantha" with vet "James Carter" on "today+14d" described as "checkup"
     When I update that visit's description to "annual checkup"
     Then the response status is 200
     And the visit's description is "annual checkup"

@@ -116,6 +116,49 @@ class CreateVisitToolTest {
                 .hasMessageContaining("must be today or in the future");
     }
 
+    // Same [today, today + 1 year] rule the REST path enforces — one VisitDatePolicy, two callers.
+
+    @Test
+    void today_with_a_still_future_time_is_accepted() {
+        // the assertion needs a time later today; skip in the last minute of the day
+        Assumptions.assumeTrue(LocalTime.now().isBefore(LocalTime.of(23, 58)));
+
+        String result = petClinicMcp.createVisit(petId, LocalDate.now(), LocalTime.of(23, 59), "Same-day slot");
+
+        assertThat(result).contains("Created visit").contains(LocalDate.now().toString());
+        assertThat(visitRepository.findByPetId(petId)).extracting(v -> v.getDescription()).contains("Same-day slot");
+    }
+
+    @Test
+    void tomorrow_is_accepted() {
+        LocalDate tomorrow = LocalDate.now().plusDays(1);
+
+        String result = petClinicMcp.createVisit(petId, tomorrow, LocalTime.of(10, 30), "Tomorrow slot");
+
+        assertThat(result).contains("Created visit").contains(tomorrow.toString());
+        assertThat(visitRepository.findByPetId(petId)).extracting(v -> v.getDescription()).contains("Tomorrow slot");
+    }
+
+    @Test
+    void exactly_one_year_ahead_is_accepted() {
+        LocalDate horizon = LocalDate.now().plusYears(1);
+
+        String result = petClinicMcp.createVisit(petId, horizon, LocalTime.of(10, 30), "Horizon slot");
+
+        assertThat(result).contains("Created visit").contains(horizon.toString());
+        assertThat(visitRepository.findByPetId(petId)).extracting(v -> v.getDescription()).contains("Horizon slot");
+    }
+
+    @Test
+    void more_than_one_year_ahead_is_rejected() {
+        LocalDate beyondHorizon = LocalDate.now().plusYears(1).plusDays(1);
+
+        assertThatThrownBy(() -> petClinicMcp.createVisit(petId, beyondHorizon, LocalTime.of(10, 30), "Too far"))
+                .isInstanceOf(IllegalArgumentException.class)
+                .hasMessageContaining("more than 1 year in the future");
+        assertThat(visitRepository.findByPetId(petId)).extracting(v -> v.getDescription()).doesNotContain("Too far");
+    }
+
     @Test
     void rejects_booking_when_pet_already_has_max_upcoming_visits() {
         // Fill the pet up to the cap with future visits, on distinct future days.

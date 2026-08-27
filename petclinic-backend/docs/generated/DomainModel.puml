@@ -7,6 +7,7 @@ footer domain/*.java -> petclinic-backend/docs/generated/DomainModel.puml
 hide empty members
 skinparam classAttributeIconSize 0
 
+class InvalidVisitDateException [[src://petclinic-backend/src/main/java/victor/training/petclinic/domain/InvalidVisitDateException.java:11{open InvalidVisitDateException in the editor}]]
 class Owner [[src://petclinic-backend/src/main/java/victor/training/petclinic/domain/Owner.java:32{open Owner in the editor}]] {
   id : Integer [[src://petclinic-backend/src/main/java/victor/training/petclinic/domain/Owner.java:35{open id in the editor}]]
   firstName : String [[src://petclinic-backend/src/main/java/victor/training/petclinic/domain/Owner.java:38{open firstName in the editor}]]
@@ -56,6 +57,7 @@ class Visit [[src://petclinic-backend/src/main/java/victor/training/petclinic/do
   time : LocalTime [[src://petclinic-backend/src/main/java/victor/training/petclinic/domain/Visit.java:25{open time in the editor}]]
   description : String [[src://petclinic-backend/src/main/java/victor/training/petclinic/domain/Visit.java:28{open description in the editor}]]
 }
+class VisitDatePolicy [[src://petclinic-backend/src/main/java/victor/training/petclinic/domain/VisitDatePolicy.java:16{open VisitDatePolicy in the editor}]]
 
 Owner "1" -- "0..*" Pet : owner
 Pet "1" -- "0..*" Visit : pet

@@ -10,9 +10,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import victor.training.petclinic.mapper.VisitMapper;
-import victor.training.petclinic.domain.Pet;
 import victor.training.petclinic.domain.Vet;
 import victor.training.petclinic.domain.Visit;
+import victor.training.petclinic.domain.VisitDatePolicy;
 import victor.training.petclinic.repository.PetRepository;
 import victor.training.petclinic.repository.VetRepository;
 import victor.training.petclinic.repository.VisitRepository;
@@ -22,8 +22,6 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.util.UriComponentsBuilder;
-
-import java.time.LocalDate;
 
 @RestController
 @RequestMapping("/api/visits")
@@ -63,8 +61,9 @@ public class VisitRestController {
     // repository-only, no-service-layer house style.
     @WithSpan("book-visit")
     private int bookVisit(VisitDto visitDto) {
-        Pet pet = petRepository.findById(visitDto.getPetId()).orElseThrow();
-        requireVisitDateInRange(visitDto.getDate(), pet);
+        // 404s on an unknown pet before any date rule is applied
+        petRepository.findById(visitDto.getPetId()).orElseThrow();
+        VisitDatePolicy.requireBookable(visitDto.getDate());
         Visit visit = visitMapper.toVisit(visitDto);
         visit.setVet(vetRepository.findById(visitDto.getVetId()).orElseThrow());
         visitRepository.save(visit);
@@ -74,27 +73,12 @@ public class VisitRestController {
     @PutMapping("{visitId}")
     public void updateVisit(@PathVariable int visitId, @RequestBody @Validated VisitFieldsDto visitDto) {
         Visit currentVisit = visitRepository.findById(visitId).orElseThrow();
-        requireVisitDateInRange(visitDto.getDate(), currentVisit.getPet());
+        VisitDatePolicy.requireBookable(visitDto.getDate());
         Vet vet = vetRepository.findById(visitDto.getVetId()).orElseThrow();
         currentVisit.setDate(visitDto.getDate());
         currentVisit.setDescription(visitDto.getDescription());
         currentVisit.setVet(vet);
         visitRepository.save(currentVisit);
-    }
-
-    // A visit can't predate the pet's birth, nor be booked more than a year out.
-    private static void requireVisitDateInRange(LocalDate date, Pet pet) {
-        if (date == null) {
-            return;
-        }
-        if (date.isBefore(pet.getBirthDate())) {
-            throw new InvalidVisitDateException(
-                    "Visit date " + date + " is before the pet's birth date " + pet.getBirthDate());
-        }
-        LocalDate maxDate = LocalDate.now().plusYears(1);
-        if (date.isAfter(maxDate)) {
-            throw new InvalidVisitDateException("Visit date " + date + " is more than 1 year in the future");
-        }
     }
 
     @Transactional

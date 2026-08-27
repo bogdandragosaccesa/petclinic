@@ -138,7 +138,12 @@ describe('VisitEditComponent', () => {
     expect(moment(component.maxVisitDate).isSame(expected, 'day')).toBeTrue();
   });
 
-  it('should set minVisitDate to the current pet birth date after ngOnInit resolves the pet', () => {
-    expect(moment(component.minVisitDate).isSame(moment(testPet.birthDate), 'day')).toBeTrue();
+  it('should set minVisitDate to today, so a past-dated visit cannot be picked', () => {
+    expect(moment(component.minVisitDate).isSame(moment(), 'day')).toBeTrue();
+  });
+
+  it('should not use the pet birth date as the minimum any more', () => {
+    // Deliberately supersedes #40: a visit is an appointment, not a historical record.
+    expect(moment(component.minVisitDate).isSame(moment(testPet.birthDate), 'day')).toBeFalse();
   });
 });

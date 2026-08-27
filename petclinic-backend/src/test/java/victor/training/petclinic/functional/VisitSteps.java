@@ -46,13 +46,32 @@ public class VisitSteps {
         http.rememberId("vet:" + fullName, vetId);
     }
 
+    /**
+     * Visit dates in the feature files are relative on purpose ({@code today}, {@code today+30d}): a visit is an
+     * appointment, so a hard-coded ISO date silently rots into the past and starts failing the 400 rule. A literal
+     * ISO date is still accepted for scenarios that deliberately test a fixed one.
+     */
+    private static LocalDate resolveDate(String spec) {
+        String s = spec.trim();
+        if (s.equals("today")) {
+            return LocalDate.now();
+        }
+        if (s.startsWith("today+") && s.endsWith("d")) {
+            return LocalDate.now().plusDays(Long.parseLong(s.substring("today+".length(), s.length() - 1)));
+        }
+        if (s.startsWith("today-") && s.endsWith("d")) {
+            return LocalDate.now().minusDays(Long.parseLong(s.substring("today-".length(), s.length() - 1)));
+        }
+        return LocalDate.parse(s);
+    }
+
     @When("I schedule a visit for {string} with vet {string} on {string} with description {string}")
     public void iScheduleAVisit(String petName, String vetName, String date, String description) {
         int petId = http.idOf("pet:" + petName);
         int vetId = http.idOf("vet:" + vetName);
         String body = """
                 {"petId":%d,"vetId":%d,"date":"%s","description":"%s"}
-                """.formatted(petId, vetId, date, description);
+                """.formatted(petId, vetId, resolveDate(date), description);
 
         http.setLastResponse(RestAssured.given()
                 .baseUri(http.baseUri())
@@ -77,7 +96,7 @@ public class VisitSteps {
         int vetId = http.idOf("vet:" + vetName);
         Integer visitId = jdbc.queryForObject(
                 "INSERT INTO visits (pet_id, vet_id, visit_date, description) VALUES (?, ?, ?, ?) RETURNING id",
-                Integer.class, petId, vetId, LocalDate.parse(date), description);
+                Integer.class, petId, vetId, resolveDate(date), description);
         http.rememberId("visit:current", visitId);
     }
 

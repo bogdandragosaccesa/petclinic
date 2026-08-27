@@ -11,7 +11,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-import victor.training.petclinic.rest.InvalidVisitDateException;
+import victor.training.petclinic.domain.InvalidVisitDateException;
 
 import java.time.Instant;
 import java.util.List;

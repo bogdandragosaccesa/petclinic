@@ -38,6 +38,8 @@ export class VisitEditComponent implements OnInit {
     this.currentPet = {} as Pet;
     this.currentOwner = {} as Owner;
     this.currentPetType = {} as PetType;
+    // A visit is an appointment: it can be booked from today up to a year out.
+    this.minVisitDate = moment().startOf('day').toDate();
     this.maxVisitDate = moment().add(1, 'year').toDate();
     this.vets = [];
   }
@@ -51,7 +53,6 @@ export class VisitEditComponent implements OnInit {
           pet => {
             this.currentPet = pet;
             this.currentPetType = pet.type;
-            this.minVisitDate = moment(pet.birthDate).toDate();
             this.ownerService.getOwnerById(pet.ownerId).subscribe(
               owner => {
                 this.currentOwner = owner;

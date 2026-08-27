@@ -41,6 +41,7 @@ arrow {
 [REST] --> [Mapper]
 [REST] --> [DTO]
 [REST Error] --> [REST]
+[REST Error] --> [Domain]
 [MCP] --> [Domain]
 [MCP] --> [Repository]
 
