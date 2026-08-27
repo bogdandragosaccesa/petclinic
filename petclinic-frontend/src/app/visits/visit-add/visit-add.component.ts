@@ -23,6 +23,8 @@ export class VisitAddComponent implements OnInit {
   currentPetType: PetType;
   addedSuccess = false;
   errorMessage: string;
+  minVisitDate: Date;
+  maxVisitDate: Date;
 
   constructor(private visitService: VisitService,
               private petService: PetService,
@@ -33,7 +35,7 @@ export class VisitAddComponent implements OnInit {
     this.currentPet = {} as Pet;
     this.currentOwner = {} as Owner;
     this.currentPetType = {} as PetType;
-
+    this.maxVisitDate = moment().add(1, 'year').toDate();
   }
 
   ngOnInit() {
@@ -44,6 +46,7 @@ export class VisitAddComponent implements OnInit {
         this.currentPet = pet;
         this.visit.pet = this.currentPet;
         this.currentPetType = this.currentPet.type;
+        this.minVisitDate = moment(pet.birthDate).toDate();
         this.ownerService.getOwnerById(pet.ownerId).subscribe(
           owner => {
             this.currentOwner = owner;
