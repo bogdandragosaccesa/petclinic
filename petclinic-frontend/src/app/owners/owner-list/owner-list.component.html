@@ -6,10 +6,11 @@
           class="form-horizontal" id="search-owner-form">
       <div class="form-group">
         <div class="control-group" id="lastNameGroup">
-          <label class="col-sm-2 control-label">Last name </label>
+          <label class="col-sm-2 control-label" for="lastName">Search </label>
           <div class="col-sm-10">
             <input class="form-control" size="30"
-              maxlength="80" id="lastName" name="lastName" [(ngModel)]="lastName" value=""/> <span class="help-inline"></span>
+              maxlength="80" id="lastName" name="lastName" [(ngModel)]="lastName" value=""
+              placeholder="Name, address, city or phone"/> <span class="help-inline"></span>
           </div>
         </div>
       </div>

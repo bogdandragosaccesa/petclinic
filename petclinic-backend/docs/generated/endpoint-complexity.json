@@ -10,7 +10,7 @@
     "decisionsByLayer": {"mapper": 19},
     "flow": [
       {"method": "victor.training.petclinic.rest.OwnerRestController#listOwners", "cc": 1, "layer": "controller"},
-      {"method": "victor.training.petclinic.repository.OwnerRepository#findByLastNameStartingWith", "cc": 1, "layer": "repository"},
+      {"method": "victor.training.petclinic.repository.OwnerRepository#search", "cc": 1, "layer": "repository"},
       {"method": "victor.training.petclinic.mapper.OwnerMapperImpl#toOwnerDtoCollection", "cc": 3, "layer": "mapper"},
       {"method": "victor.training.petclinic.mapper.OwnerMapperImpl#toOwnerDto", "cc": 2, "layer": "mapper"},
       {"method": "victor.training.petclinic.rest.dto.OwnerDto#<init>", "cc": 1, "layer": "model"},

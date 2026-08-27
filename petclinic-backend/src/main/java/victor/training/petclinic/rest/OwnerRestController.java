@@ -66,7 +66,7 @@ public class OwnerRestController {
                     examples = @ExampleObject(name = "sample", value = ApiExamples.OWNERS)))
     @GetMapping(produces = "application/json")
     public List<OwnerDto> listOwners(@RequestParam(name = "lastName", defaultValue = "") String lastName) {
-        List<Owner> owners = ownerRepository.findByLastNameStartingWith(lastName);
+        List<Owner> owners = ownerRepository.search(lastName);
         return ownerMapper.toOwnerDtoCollection(owners);
     }
 
