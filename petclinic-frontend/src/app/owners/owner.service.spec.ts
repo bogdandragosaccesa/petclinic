@@ -142,4 +142,41 @@ describe('OwnerService', () => {
     expect(req.request.method).toEqual('GET');
     req.flush(expectedOwners);
   });
+
+  it('getOwnerPage requests page/size/sort params and returns the page envelope', () => {
+    const expectedPage = {
+      content: expectedOwners,
+      totalElements: 2,
+      totalPages: 1,
+      number: 0,
+      size: 5
+    };
+
+    ownerService.getOwnerPage({lastName: 'Fr', page: 0, size: 5, sort: 'lastName,asc'})
+      .subscribe((page) => expect(page).toEqual(expectedPage));
+
+    const req = httpTestingController.expectOne(
+      (r) => r.url === ownerService.entityUrl
+        && r.params.get('page') === '0'
+        && r.params.get('size') === '5'
+        && r.params.get('sort') === 'lastName,asc'
+        && r.params.get('lastName') === 'Fr'
+    );
+    expect(req.request.method).toEqual('GET');
+    req.flush(expectedPage);
+  });
+
+  it('getOwnerPage omits lastName and sort when not provided', () => {
+    ownerService.getOwnerPage({page: 1, size: 10}).subscribe();
+
+    const req = httpTestingController.expectOne(
+      (r) => r.url === ownerService.entityUrl
+        && r.params.get('page') === '1'
+        && r.params.get('size') === '10'
+        && !r.params.has('lastName')
+        && !r.params.has('sort')
+    );
+    expect(req.request.method).toEqual('GET');
+    req.flush({content: [], totalElements: 0, totalPages: 0, number: 1, size: 10});
+  });
 });

@@ -11,6 +11,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 import java.text.SimpleDateFormat;
 import java.time.LocalDate;
+import java.util.Comparator;
 import java.util.List;
 
 import org.assertj.core.api.Assertions;
@@ -28,12 +29,12 @@ import victor.training.petclinic.repository.OwnerRepository;
 import victor.training.petclinic.repository.PetRepository;
 import victor.training.petclinic.repository.PetTypeRepository;
 import victor.training.petclinic.rest.dto.OwnerDto;
+import victor.training.petclinic.rest.dto.OwnerPageDto;
 import victor.training.petclinic.rest.dto.PetDto;
 import victor.training.petclinic.rest.dto.PetTypeDto;
 import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.web.servlet.MockMvc;
 
-import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
@@ -128,7 +129,7 @@ public class OwnerTest {
 
     @Test
     void getAll() throws Exception {
-        List<OwnerDto> owners = search("/api/owners");
+        List<OwnerDto> owners = search("/api/owners?size=100");
 
         assertThat(owners)
                 .extracting(OwnerDto::getId, OwnerDto::getFirstName, OwnerDto::getLastName)
@@ -156,8 +157,7 @@ public class OwnerTest {
                 .getResponse()
                 .getContentAsString();
 
-        return mapper.readValue(responseJson, new TypeReference<List<OwnerDto>>() {
-        });
+        return mapper.readValue(responseJson, OwnerPageDto.class).getContent();
     }
 
     @Test
@@ -165,6 +165,85 @@ public class OwnerTest {
         List<OwnerDto> results = search("/api/owners?lastName=NonExistent");
 
         assertThat(results).isEmpty();
+    }
+
+    @Test
+    void listOwners_defaultPageSize() throws Exception {
+        for (int i = 0; i < 7; i++) {
+            Owner owner = TestData.anOwner();
+            owner.setLastName("Paginated" + i);
+            ownerRepository.save(owner);
+        }
+
+        String responseJson = mockMvc.perform(get("/api/owners?lastName=Paginated"))
+                .andExpect(status().isOk())
+                .andExpect(content().contentType("application/json"))
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        OwnerPageDto page = mapper.readValue(responseJson, OwnerPageDto.class);
+
+        assertThat(page.getContent()).hasSize(5);
+        assertThat(page.getTotalElements()).isEqualTo(7);
+        assertThat(page.getTotalPages()).isEqualTo(2);
+        assertThat(page.getNumber()).isEqualTo(0);
+        assertThat(page.getSize()).isEqualTo(5);
+    }
+
+    @Test
+    void listOwners_customPageSizeAndSecondPage() throws Exception {
+        for (int i = 0; i < 7; i++) {
+            Owner owner = TestData.anOwner();
+            owner.setLastName("Sized" + i);
+            ownerRepository.save(owner);
+        }
+
+        String responseJson = mockMvc.perform(get("/api/owners?lastName=Sized&size=3&page=2"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        OwnerPageDto page = mapper.readValue(responseJson, OwnerPageDto.class);
+
+        assertThat(page.getContent()).hasSize(1);
+        assertThat(page.getNumber()).isEqualTo(2);
+        assertThat(page.getSize()).isEqualTo(3);
+        assertThat(page.getTotalElements()).isEqualTo(7);
+    }
+
+    @Test
+    void listOwners_sortByLastNameDescending() throws Exception {
+        Owner owner2 = TestData.anOwner();
+        owner2.setLastName("Zeta");
+        ownerRepository.save(owner2);
+        Owner owner3 = TestData.anOwner();
+        owner3.setLastName("Alpha");
+        ownerRepository.save(owner3);
+
+        String responseJson = mockMvc.perform(get("/api/owners?size=100&sort=lastName,desc"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        OwnerPageDto page = mapper.readValue(responseJson, OwnerPageDto.class);
+
+        assertThat(page.getContent())
+                .extracting(OwnerDto::getLastName)
+                .isSortedAccordingTo(Comparator.reverseOrder());
+    }
+
+    @Test
+    void listOwners_sortByFirstNameAscending() throws Exception {
+        String responseJson = mockMvc.perform(get("/api/owners?size=100&sort=firstName,asc"))
+                .andExpect(status().isOk())
+                .andReturn()
+                .getResponse()
+                .getContentAsString();
+        OwnerPageDto page = mapper.readValue(responseJson, OwnerPageDto.class);
+
+        assertThat(page.getContent())
+                .extracting(OwnerDto::getFirstName)
+                .isSorted();
     }
 
     @Test
