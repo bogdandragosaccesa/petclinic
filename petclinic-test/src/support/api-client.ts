@@ -11,6 +11,14 @@ export interface VisitDto {
   ownerLastName?: string;
 }
 
+export interface VisitPage {
+  content: VisitDto[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
+}
+
 export class ApiClient {
   private client: AxiosInstance;
 
@@ -23,8 +31,8 @@ export class ApiClient {
     });
   }
 
-  async fetchVisits(): Promise<VisitDto[]> {
-    const response = await this.client.get<VisitDto[]>('/visits');
+  async fetchVisitsPage(page: number = 0, size: number = 10): Promise<VisitPage> {
+    const response = await this.client.get<VisitPage>('/visits', {params: {page, size}});
     return response.data;
   }
 

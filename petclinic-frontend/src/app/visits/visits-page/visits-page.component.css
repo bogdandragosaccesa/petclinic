@@ -1,1 +1,8 @@
 /* intentionally empty - styling inherits from Bootstrap classes */
+
+.visits-pagination {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 16px;
+}

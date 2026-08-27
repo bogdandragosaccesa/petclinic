@@ -24,9 +24,9 @@ test.describe('Visits Page', () => {
     console.log(`Screenshot saved: ${screenshotPath}`);
   });
 
-  test('shows all visits on initial load', async ({page}) => {
-    const visits = await apiClient.fetchVisits();
-    const expected = visits.map((v: VisitDto) => ({
+  test('shows the first page of visits on initial load', async ({page}) => {
+    const firstPage = await apiClient.fetchVisitsPage(0, 10);
+    const expected = firstPage.content.map((v: VisitDto) => ({
       date: v.date,
       description: v.description,
       petName: v.petName ?? '',
@@ -54,5 +54,28 @@ test.describe('Visits Page', () => {
     await visitsPage.open();
     await visitsPage.clickFirstOwnerLink();
     await expect(page).toHaveURL(/\/owners\/\d+/);
+  });
+
+  test('Previous control is disabled on the first page', async ({page}) => {
+    const visitsPage = new VisitsPage(page);
+    await visitsPage.open();
+    await expect(visitsPage.prevPageBtn).toBeDisabled();
+  });
+
+  test('Next control is disabled once the last page is reached', async ({page}) => {
+    const firstPage = await apiClient.fetchVisitsPage(0, 10);
+    const visitsPage = new VisitsPage(page);
+    await visitsPage.open();
+
+    if (firstPage.totalPages <= 1) {
+      await expect(visitsPage.nextPageBtn).toBeDisabled();
+      return;
+    }
+
+    for (let i = 1; i < firstPage.totalPages; i++) {
+      await visitsPage.goToNextPage();
+    }
+    await expect(visitsPage.nextPageBtn).toBeDisabled();
+    await expect(visitsPage.prevPageBtn).toBeEnabled();
   });
 });

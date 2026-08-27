@@ -170,6 +170,35 @@ export interface components {
        */
       telephone: string;
     };
+    PageVisitDto: {
+      content?: components["schemas"]["VisitDto"][];
+      empty?: boolean;
+      first?: boolean;
+      last?: boolean;
+      /** Format: int32 */
+      number?: number;
+      /** Format: int32 */
+      numberOfElements?: number;
+      pageable?: components["schemas"]["PageableObject"];
+      /** Format: int32 */
+      size?: number;
+      sort?: components["schemas"]["SortObject"];
+      /** Format: int64 */
+      totalElements?: number;
+      /** Format: int32 */
+      totalPages?: number;
+    };
+    PageableObject: {
+      /** Format: int64 */
+      offset?: number;
+      /** Format: int32 */
+      pageNumber?: number;
+      /** Format: int32 */
+      pageSize?: number;
+      paged?: boolean;
+      sort?: components["schemas"]["SortObject"];
+      unpaged?: boolean;
+    };
     PetDto: {
       /**
        * Format: date
@@ -250,6 +279,11 @@ export interface components {
        * @example admin
        */
       name: string;
+    };
+    SortObject: {
+      empty?: boolean;
+      sorted?: boolean;
+      unsorted?: boolean;
     };
     SpecialtyDto: {
       /**
@@ -1571,11 +1605,21 @@ export interface operations {
     };
   };
   listVisits: {
+    parameters: {
+      query?: {
+        /** @description Zero-based page index (0..N) */
+        page?: number;
+        /** @description The size of the page to be returned */
+        size?: number;
+        /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+        sort?: string[];
+      };
+    };
     responses: {
       /** @description OK */
       200: {
         content: {
-          "application/json": components["schemas"]["VisitDto"][];
+          "*/*": components["schemas"]["PageVisitDto"];
         };
       };
       /** @description Bad Request */
