@@ -42,4 +42,14 @@ public class VisitDto {
 
     @Schema(accessMode = Schema.AccessMode.READ_ONLY, description = "Last name of the owner (server-populated).")
     private @Nullable String ownerLastName;
+
+    @NotNull
+    @Min(0)
+    @Schema(example = "1", description = "The ID of the vet who attended this consultation. "
+            + "Required on create/update; may be absent on legacy visits recorded before this field existed.",
+            requiredMode = Schema.RequiredMode.NOT_REQUIRED)
+    private Integer vetId;
+
+    @Schema(accessMode = Schema.AccessMode.READ_ONLY, description = "Name of the vet (server-populated).")
+    private @Nullable String vetName;
 }

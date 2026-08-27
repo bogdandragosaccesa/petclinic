@@ -343,6 +343,14 @@ export interface components {
       petId: number;
       /** @description Name of the pet (server-populated). */
       petName?: string;
+      /**
+       * Format: int32
+       * @description The ID of the vet who attended this consultation. Required on create/update; may be absent on legacy visits recorded before this field existed.
+       * @example 1
+       */
+      vetId?: number;
+      /** @description Name of the vet (server-populated). */
+      vetName?: string;
     };
     VisitFieldsDto: {
       /**
@@ -356,6 +364,12 @@ export interface components {
        * @example rabies shot
        */
       description: string;
+      /**
+       * Format: int32
+       * @description The ID of the vet who attended this consultation.
+       * @example 1
+       */
+      vetId: number;
     };
   };
   responses: never;

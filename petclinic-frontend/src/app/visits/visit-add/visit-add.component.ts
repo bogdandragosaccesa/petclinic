@@ -6,6 +6,8 @@ import {PetService} from '../../pets/pet.service';
 import {Pet} from '../../pets/pet';
 import {PetType} from '../../pettypes/pettype';
 import {Owner} from '../../owners/owner';
+import {VetService} from '../../vets/vet.service';
+import {Vet} from '../../vets/vet';
 
 import * as moment from 'moment';
 import {OwnerService} from '../../owners/owner.service';
@@ -21,18 +23,21 @@ export class VisitAddComponent implements OnInit {
   currentPet: Pet;
   currentOwner: Owner;
   currentPetType: PetType;
+  vets: Vet[];
   addedSuccess = false;
   errorMessage: string;
 
   constructor(private visitService: VisitService,
               private petService: PetService,
               private ownerService: OwnerService,
+              private vetService: VetService,
               private router: Router,
               private route: ActivatedRoute) {
     this.visit = {} as Visit;
     this.currentPet = {} as Pet;
     this.currentOwner = {} as Owner;
     this.currentPetType = {} as PetType;
+    this.vets = [];
 
   }
 
@@ -50,6 +55,9 @@ export class VisitAddComponent implements OnInit {
           }
         )
       },
+      error => this.errorMessage = error as any);
+    this.vetService.getVets().subscribe(
+      vets => this.vets = vets,
       error => this.errorMessage = error as any);
   }
 
