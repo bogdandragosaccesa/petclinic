@@ -17,27 +17,31 @@ public interface OwnerRepository extends Repository<Owner, Integer> {
     Page<Owner> findByLastNameStartingWith(String lastName, Pageable pageable);
 
     /**
-     * Case-insensitive "contains" search across every column shown in the owners
-     * grid: first name, last name, address, city and telephone.
+     * Single source of truth for the case-insensitive "contains" search across
+     * every column shown in the owners grid: first name, last name, address,
+     * city and telephone. Shared by both {@link #search(String)} (GH#24) and
+     * {@link #search(String, Pageable)} (GH#25) so the predicate can't drift
+     * between the two call sites.
      */
-    @Query("SELECT o FROM Owner o WHERE " +
+    String SEARCH_QUERY = "SELECT o FROM Owner o WHERE " +
             "LOWER(o.firstName) LIKE LOWER(CONCAT('%', :term, '%')) OR " +
             "LOWER(o.lastName) LIKE LOWER(CONCAT('%', :term, '%')) OR " +
             "LOWER(o.address) LIKE LOWER(CONCAT('%', :term, '%')) OR " +
             "LOWER(o.city) LIKE LOWER(CONCAT('%', :term, '%')) OR " +
-            "LOWER(o.telephone) LIKE LOWER(CONCAT('%', :term, '%'))")
+            "LOWER(o.telephone) LIKE LOWER(CONCAT('%', :term, '%'))";
+
+    /**
+     * Case-insensitive "contains" search across every column shown in the owners
+     * grid: first name, last name, address, city and telephone.
+     */
+    @Query(SEARCH_QUERY)
     List<Owner> search(@Param("term") String term);
 
     /**
      * Paginated + sortable variant of {@link #search(String)}: the owners grid
      * needs both the multi-column search (GH#24) and page/size/sort (GH#25).
      */
-    @Query("SELECT o FROM Owner o WHERE " +
-            "LOWER(o.firstName) LIKE LOWER(CONCAT('%', :term, '%')) OR " +
-            "LOWER(o.lastName) LIKE LOWER(CONCAT('%', :term, '%')) OR " +
-            "LOWER(o.address) LIKE LOWER(CONCAT('%', :term, '%')) OR " +
-            "LOWER(o.city) LIKE LOWER(CONCAT('%', :term, '%')) OR " +
-            "LOWER(o.telephone) LIKE LOWER(CONCAT('%', :term, '%'))")
+    @Query(SEARCH_QUERY)
     Page<Owner> search(@Param("term") String term, Pageable pageable);
 
     Optional<Owner> findById(int id);
