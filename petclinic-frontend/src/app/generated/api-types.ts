@@ -87,10 +87,6 @@ export interface paths {
     put: operations["updateVet"];
     delete: operations["deleteVet"];
   };
-  "/api/vets/{vetId}/ratings": {
-    get: operations["listRatings"];
-    post: operations["addRating"];
-  };
   "/api/visits": {
     get: operations["listVisits"];
     post: operations["addVisit"];
@@ -174,33 +170,34 @@ export interface components {
        */
       telephone: string;
     };
-    OwnerPageDto: {
-      /** @description The owners on this page. */
-      content?: components["schemas"]["OwnerDto"][];
-      /**
-       * Format: int32
-       * @description The current page number, zero-based.
-       * @example 0
-       */
+    PageVisitDto: {
+      content?: components["schemas"]["VisitDto"][];
+      empty?: boolean;
+      first?: boolean;
+      last?: boolean;
+      /** Format: int32 */
       number?: number;
-      /**
-       * Format: int32
-       * @description The page size.
-       * @example 5
-       */
+      /** Format: int32 */
+      numberOfElements?: number;
+      pageable?: components["schemas"]["PageableObject"];
+      /** Format: int32 */
       size?: number;
-      /**
-       * Format: int64
-       * @description Total number of owners matching the filter, across all pages.
-       * @example 2
-       */
+      sort?: components["schemas"]["SortObject"];
+      /** Format: int64 */
       totalElements?: number;
-      /**
-       * Format: int32
-       * @description Total number of pages.
-       * @example 1
-       */
+      /** Format: int32 */
       totalPages?: number;
+    };
+    PageableObject: {
+      /** Format: int64 */
+      offset?: number;
+      /** Format: int32 */
+      pageNumber?: number;
+      /** Format: int32 */
+      pageSize?: number;
+      paged?: boolean;
+      sort?: components["schemas"]["SortObject"];
+      unpaged?: boolean;
     };
     PetDto: {
       /**
@@ -283,6 +280,11 @@ export interface components {
        */
       name: string;
     };
+    SortObject: {
+      empty?: boolean;
+      sorted?: boolean;
+      unsorted?: boolean;
+    };
     SpecialtyDto: {
       /**
        * @description The section that identifies this specialty (symptoms); vectorized into the chatbot RAG.
@@ -322,12 +324,6 @@ export interface components {
     };
     VetDto: {
       /**
-       * Format: double
-       * @description Average star rating across all reviews (server-populated); null if unrated.
-       * @example 4.5
-       */
-      avgRating?: number;
-      /**
        * @description The first name of the vet.
        * @example James
        */
@@ -343,43 +339,8 @@ export interface components {
        * @example Carter
        */
       lastName: string;
-      /**
-       * Format: int64
-       * @description Number of ratings submitted for this vet (server-populated).
-       * @example 3
-       */
-      ratingCount?: number;
       /** @description The specialties of the vet. */
       specialties: components["schemas"]["SpecialtyDto"][];
-    };
-    VetRatingDto: {
-      /**
-       * @description Name of the reviewer.
-       * @example Betty Davis
-       */
-      authorName: string;
-      /**
-       * Format: date-time
-       * @description When the rating was submitted (server-populated).
-       */
-      createdDate?: string;
-      /**
-       * Format: int32
-       * @description The ID of the rating.
-       * @example 1
-       */
-      id: number;
-      /**
-       * Format: int32
-       * @description The star rating, from 1 to 5.
-       * @example 5
-       */
-      stars: number;
-      /**
-       * @description Free-text feedback for the vet.
-       * @example Great with anxious dogs.
-       */
-      text?: string;
     };
     VisitDto: {
       /**
@@ -631,16 +592,13 @@ export interface operations {
     parameters: {
       query?: {
         lastName?: string;
-        page?: number;
-        size?: number;
-        sort?: string;
       };
     };
     responses: {
       /** @description OK */
       200: {
         content: {
-          "application/json": components["schemas"]["OwnerPageDto"];
+          "application/json": components["schemas"]["OwnerDto"][];
         };
       };
       /** @description Bad Request */
@@ -1646,81 +1604,22 @@ export interface operations {
       };
     };
   };
-  listRatings: {
-    parameters: {
-      path: {
-        vetId: number;
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        content: {
-          "*/*": components["schemas"]["VetRatingDto"][];
-        };
-      };
-      /** @description Bad Request */
-      400: {
-        content: {
-          "*/*": components["schemas"]["ProblemDetail"];
-        };
-      };
-      /** @description Not Found */
-      404: {
-        content: {
-          "*/*": string;
-        };
-      };
-      /** @description Internal Server Error */
-      500: {
-        content: {
-          "*/*": components["schemas"]["ProblemDetail"];
-        };
-      };
-    };
-  };
-  addRating: {
-    parameters: {
-      path: {
-        vetId: number;
-      };
-    };
-    requestBody: {
-      content: {
-        "application/json": components["schemas"]["VetRatingDto"];
-      };
-    };
-    responses: {
-      /** @description OK */
-      200: {
-        content: never;
-      };
-      /** @description Bad Request */
-      400: {
-        content: {
-          "*/*": components["schemas"]["ProblemDetail"];
-        };
-      };
-      /** @description Not Found */
-      404: {
-        content: {
-          "*/*": string;
-        };
-      };
-      /** @description Internal Server Error */
-      500: {
-        content: {
-          "*/*": components["schemas"]["ProblemDetail"];
-        };
-      };
-    };
-  };
   listVisits: {
+    parameters: {
+      query?: {
+        /** @description Zero-based page index (0..N) */
+        page?: number;
+        /** @description The size of the page to be returned */
+        size?: number;
+        /** @description Sorting criteria in the format: property,(asc|desc). Default sort order is ascending. Multiple sort criteria are supported. */
+        sort?: string[];
+      };
+    };
     responses: {
       /** @description OK */
       200: {
         content: {
-          "application/json": components["schemas"]["VisitDto"][];
+          "*/*": components["schemas"]["PageVisitDto"];
         };
       };
       /** @description Bad Request */

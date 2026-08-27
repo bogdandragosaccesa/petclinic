@@ -49,12 +49,6 @@ public final class ApiExamples {
                 "visits": [ { "id": 1, "date": "2013-01-01", "description": "rabies shot", "petId": 2 } ] }
             ]""";
 
-    public static final String VISITS = """
-            [
-              { "id": 1, "date": "2013-01-01", "description": "rabies shot", "petId": 7 },
-              { "id": 2, "date": "2013-01-02", "description": "annual checkup", "petId": 8 }
-            ]""";
-
     public static final String SPECIALTIES = """
             [
               { "id": 1, "name": "radiology", "description": "x-rays, broken bones, imaging" },
