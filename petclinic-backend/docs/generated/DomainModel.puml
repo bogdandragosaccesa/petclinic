@@ -43,13 +43,6 @@ class Vet [[src://petclinic-backend/src/main/java/victor/training/petclinic/doma
   firstName : String [[src://petclinic-backend/src/main/java/victor/training/petclinic/domain/Vet.java:22{open firstName in the editor}]]
   lastName : String [[src://petclinic-backend/src/main/java/victor/training/petclinic/domain/Vet.java:25{open lastName in the editor}]]
 }
-class VetRating [[src://petclinic-backend/src/main/java/victor/training/petclinic/domain/VetRating.java:16{open VetRating in the editor}]] {
-  id : Integer [[src://petclinic-backend/src/main/java/victor/training/petclinic/domain/VetRating.java:20{open id in the editor}]]
-  stars : int [[src://petclinic-backend/src/main/java/victor/training/petclinic/domain/VetRating.java:28{open stars in the editor}]]
-  text : String [[src://petclinic-backend/src/main/java/victor/training/petclinic/domain/VetRating.java:31{open text in the editor}]]
-  authorName : String [[src://petclinic-backend/src/main/java/victor/training/petclinic/domain/VetRating.java:35{open authorName in the editor}]]
-  createdDate : LocalDateTime [[src://petclinic-backend/src/main/java/victor/training/petclinic/domain/VetRating.java:38{open createdDate in the editor}]]
-}
 class Visit [[src://petclinic-backend/src/main/java/victor/training/petclinic/domain/Visit.java:15{open Visit in the editor}]] {
   id : Integer [[src://petclinic-backend/src/main/java/victor/training/petclinic/domain/Visit.java:18{open id in the editor}]]
   date : LocalDate [[src://petclinic-backend/src/main/java/victor/training/petclinic/domain/Visit.java:21{open date in the editor}]]
@@ -62,6 +55,6 @@ Pet "1" -- "0..*" Visit : pet
 PetType "1" -- "0..*" Pet : type
 User "1" -- "0..*" Role : user
 Vet "1" -- "0..*" Specialty : specialties
-Vet "1" -- "0..*" VetRating : vet
+Vet "1" -- "0..*" Visit : vet
 
 @enduml

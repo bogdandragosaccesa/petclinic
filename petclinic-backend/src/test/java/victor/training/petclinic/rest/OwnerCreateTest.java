@@ -27,9 +27,11 @@ import jakarta.transaction.Transactional;
 import victor.training.petclinic.domain.Owner;
 import victor.training.petclinic.domain.Pet;
 import victor.training.petclinic.domain.PetType;
+import victor.training.petclinic.domain.Vet;
 import victor.training.petclinic.repository.OwnerRepository;
 import victor.training.petclinic.repository.PetRepository;
 import victor.training.petclinic.repository.PetTypeRepository;
+import victor.training.petclinic.repository.VetRepository;
 import victor.training.petclinic.repository.VisitRepository;
 import victor.training.petclinic.rest.dto.OwnerFieldsDto;
 import victor.training.petclinic.rest.dto.PetFieldsDto;
@@ -55,6 +57,8 @@ class OwnerCreateTest {
     PetTypeRepository petTypeRepository;
     @Autowired
     VisitRepository visitRepository;
+    @Autowired
+    VetRepository vetRepository;
 
     private final ObjectMapper mapper = new ObjectMapper()
             .registerModule(new JavaTimeModule())
@@ -63,6 +67,7 @@ class OwnerCreateTest {
 
     private int ownerId;
     private int petId;
+    private int vetId;
     private PetType petType;
 
     @BeforeEach
@@ -83,6 +88,10 @@ class OwnerCreateTest {
         pet.setType(petType);
         pet = petRepository.save(pet);
         petId = pet.getId();
+
+        Vet vet = TestData.aVet();
+        vetRepository.save(vet);
+        vetId = vet.getId();
     }
 
     @Test
@@ -140,6 +149,7 @@ class OwnerCreateTest {
         VisitFieldsDto dto = new VisitFieldsDto();
         dto.setDate(LocalDate.of(2026, 6, 1));
         dto.setDescription("Routine checkup");
+        dto.setVetId(vetId);
 
         mockMvc.perform(post("/api/owners/" + ownerId + "/pets/" + petId + "/visits")
                 .content(mapper.writeValueAsString(dto))

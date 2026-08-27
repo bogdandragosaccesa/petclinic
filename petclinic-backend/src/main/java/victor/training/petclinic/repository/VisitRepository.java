@@ -17,7 +17,7 @@ public interface VisitRepository extends Repository<Visit, Integer> {
 
     List<Visit> findAll();
 
-    @Query("SELECT v FROM Visit v JOIN FETCH v.pet p JOIN FETCH p.owner")
+    @Query("SELECT v FROM Visit v JOIN FETCH v.pet p JOIN FETCH p.owner LEFT JOIN FETCH v.vet")
     List<Visit> findAllWithPetAndOwner();
 
     @Query(value = "SELECT v FROM Visit v JOIN FETCH v.pet p JOIN FETCH p.owner",

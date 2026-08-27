@@ -15,10 +15,12 @@ import org.springframework.http.MediaType;
 import victor.training.petclinic.domain.Owner;
 import victor.training.petclinic.domain.Pet;
 import victor.training.petclinic.domain.PetType;
+import victor.training.petclinic.domain.Vet;
 import victor.training.petclinic.domain.Visit;
 import victor.training.petclinic.repository.OwnerRepository;
 import victor.training.petclinic.repository.PetRepository;
 import victor.training.petclinic.repository.PetTypeRepository;
+import victor.training.petclinic.repository.VetRepository;
 import victor.training.petclinic.repository.VisitRepository;
 import victor.training.petclinic.rest.dto.VisitDto;
 import victor.training.petclinic.rest.dto.VisitFieldsDto;
@@ -56,8 +58,12 @@ public class VisitTest {
     @Autowired
     OwnerRepository ownerRepository;
 
+    @Autowired
+    VetRepository vetRepository;
+
     int visitId;
     int petId;
+    int vetId;
     @Autowired
     private PetTypeRepository petTypeRepository;
 
@@ -70,9 +76,14 @@ public class VisitTest {
         petRepository.save(pet);
         petId = pet.getId();
 
+        Vet vet = TestData.aVet();
+        vetRepository.save(vet);
+        vetId = vet.getId();
+
         Visit visit = new Visit();
         visit.setDate(LocalDate.now());
         visit.setDescription("rabies shot");
+        visit.setVet(vet);
         pet.addVisit(visit);
         visitRepository.save(visit);
         visitId = visit.getId();
@@ -95,6 +106,7 @@ public class VisitTest {
         assertThat(responseDto.getId()).isEqualTo(visitId);
         assertThat(responseDto.getDescription()).isEqualTo("rabies shot");
         assertThat(responseDto.getPetId()).isEqualTo(petId);
+        assertThat(responseDto.getVetId()).isEqualTo(vetId);
     }
 
     @Test
@@ -136,11 +148,14 @@ public class VisitTest {
         Owner owner = ownerRepository.findById(petRepository.findById(petId).orElseThrow().getOwner().getId())
                 .orElseThrow();
         Pet pet = petRepository.findById(petId).orElseThrow();
+        Vet vet = vetRepository.findById(vetId).orElseThrow();
 
         assertThat(created.getPetName()).isEqualTo(pet.getName());
         assertThat(created.getOwnerId()).isEqualTo(owner.getId());
         assertThat(created.getOwnerFirstName()).isEqualTo(owner.getFirstName());
         assertThat(created.getOwnerLastName()).isEqualTo(owner.getLastName());
+        assertThat(created.getVetId()).isEqualTo(vetId);
+        assertThat(created.getVetName()).isEqualTo(vet.getFirstName() + " " + vet.getLastName());
     }
 
     @Test
@@ -215,7 +230,22 @@ public class VisitTest {
         VisitDto newVisit = new VisitDto();
         newVisit.setPetId(petId);
         newVisit.setDate(LocalDate.now());
+        newVisit.setVetId(vetId);
         // missing description - validation error
+
+        mockMvc.perform(post("/api/visits")
+                .content(mapper.writeValueAsString(newVisit))
+                .contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void create_missingVet_invalid() throws Exception {
+        VisitDto newVisit = new VisitDto();
+        newVisit.setPetId(petId);
+        newVisit.setDate(LocalDate.now());
+        newVisit.setDescription("annual checkup");
+        // missing vetId - validation error
 
         mockMvc.perform(post("/api/visits")
                 .content(mapper.writeValueAsString(newVisit))
@@ -255,6 +285,7 @@ public class VisitTest {
         newVisit.setPetId(petId);
         newVisit.setDate(LocalDate.now());
         newVisit.setDescription("annual checkup");
+        newVisit.setVetId(vetId);
 
         mockMvc.perform(post("/api/visits")
                 .content(mapper.writeValueAsString(newVisit))
@@ -262,7 +293,22 @@ public class VisitTest {
                 .andExpect(status().isCreated());
 
         assertThat(visitRepository.findAll())
-                .anyMatch(v -> "annual checkup".equals(v.getDescription()));
+                .anyMatch(v -> "annual checkup".equals(v.getDescription())
+                        && v.getVet() != null && v.getVet().getId() == vetId);
+    }
+
+    @Test
+    void create_unknownVet_notFound() throws Exception {
+        VisitDto newVisit = new VisitDto();
+        newVisit.setPetId(petId);
+        newVisit.setDate(LocalDate.now());
+        newVisit.setDescription("annual checkup");
+        newVisit.setVetId(999999);
+
+        mockMvc.perform(post("/api/visits")
+                .content(mapper.writeValueAsString(newVisit))
+                .contentType(MediaType.APPLICATION_JSON_VALUE))
+                .andExpect(status().isNotFound());
     }
 
     @Test
@@ -373,9 +419,15 @@ public class VisitTest {
 
     @Test
     void update_ok() throws Exception {
+        Vet otherVet = TestData.aVet();
+        otherVet.setFirstName("Helen");
+        otherVet.setLastName("Leary");
+        vetRepository.save(otherVet);
+
         VisitFieldsDto update = new VisitFieldsDto();
         update.setDate(LocalDate.now().plusDays(1));
         update.setDescription("updated description");
+        update.setVetId(otherVet.getId());
 
         mockMvc.perform(put("/api/visits/" + visitId)
                 .content(mapper.writeValueAsString(update))
@@ -384,6 +436,7 @@ public class VisitTest {
 
         Visit updated = visitRepository.findById(visitId).orElseThrow();
         assertThat(updated.getDescription()).isEqualTo("updated description");
+        assertThat(updated.getVet().getId()).isEqualTo(otherVet.getId());
     }
 
     @Test

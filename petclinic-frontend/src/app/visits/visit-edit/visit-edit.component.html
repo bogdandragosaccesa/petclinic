@@ -49,6 +49,16 @@
             <span class="help-block" *ngIf="description.dirty && description.hasError('maxlength')">Description may be at most 255 characters long</span>           <span class="help-block" *ngIf="description.dirty && description.hasError('maxlength')">Description may be at most 255 charaters long</span>
         </div>
         </div>
+        <div class="form-group has-feedback" [class.has-success]="vetId.dirty && vetId.valid" [class.has-error]="vetId.dirty && !vetId.valid">
+          <label class="col-sm-2 control-label">Vet</label>
+          <div class="col-sm-10">
+            <select id="vetId" name="vetId" class="form-control" required [(ngModel)]="visit.vetId" #vetId="ngModel">
+              <option [ngValue]="null" disabled>Select a vet</option>
+              <option *ngFor="let vet of vets" [ngValue]="vet.id">{{ vet.firstName }} {{ vet.lastName }}</option>
+            </select>
+            <span class="help-block" *ngIf="vetId.dirty && vetId.hasError('required')">Vet is required</span>
+          </div>
+        </div>
 
       </div>
       <div class="form-group">

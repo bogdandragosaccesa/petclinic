@@ -17,6 +17,8 @@ import Spy = jasmine.Spy;
 import {OwnerService} from '../../owners/owner.service';
 import {PetService} from '../../pets/pet.service';
 import * as moment from 'moment';
+import {VetService} from '../../vets/vet.service';
+import {Vet} from '../../vets/vet';
 
 const visitEditOwner = { id: 1, firstName: 'George', lastName: 'Franklin', address: '110 W. Liberty St.', city: 'Madison', telephone: '6085551023', pets: [] };
 
@@ -41,6 +43,12 @@ class PetServiceStub {
   }
 }
 
+class VetServiceStub {
+  getVets(): Observable<Vet[]> {
+    return of([{id: 1, firstName: 'James', lastName: 'Carter', specialties: []}]);
+  }
+}
+
 describe('VisitEditComponent', () => {
   let component: VisitEditComponent;
   let fixture: ComponentFixture<VisitEditComponent>;
@@ -58,6 +66,7 @@ describe('VisitEditComponent', () => {
         {provide: VisitService, useClass: VisitServiceStub},
         {provide: OwnerService, useClass: OwnerServiceStub},
         {provide: PetService, useClass: PetServiceStub},
+        {provide: VetService, useClass: VetServiceStub},
         {provide: Router, useClass: RouterStub},
         {provide: ActivatedRoute, useClass: ActivatedRouteStub}
       ]
@@ -111,7 +120,7 @@ describe('VisitEditComponent', () => {
     spyOn(router, 'navigate');
     component.currentOwner = visitEditOwner as any;
     component.currentPet = testPet;
-    const visit: Visit = { id: 1, date: '2023-05-01', description: 'updated', pet: testPet };
+    const visit: Visit = { id: 1, date: '2023-05-01', description: 'updated', pet: testPet, vetId: 1 };
     component.onSubmit(visit);
     expect(router.navigate).toHaveBeenCalledWith(['/owners', 1]);
   });

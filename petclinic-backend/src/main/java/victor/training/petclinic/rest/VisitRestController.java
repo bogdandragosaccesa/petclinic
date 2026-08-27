@@ -11,8 +11,10 @@ import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import victor.training.petclinic.mapper.VisitMapper;
 import victor.training.petclinic.domain.Pet;
+import victor.training.petclinic.domain.Vet;
 import victor.training.petclinic.domain.Visit;
 import victor.training.petclinic.repository.PetRepository;
+import victor.training.petclinic.repository.VetRepository;
 import victor.training.petclinic.repository.VisitRepository;
 import victor.training.petclinic.rest.dto.VisitDto;
 import victor.training.petclinic.rest.dto.VisitFieldsDto;
@@ -29,6 +31,7 @@ import java.time.LocalDate;
 @PreAuthorize("hasRole(@roles.OWNER_ADMIN)")
 public class VisitRestController {
     private final VisitRepository visitRepository;
+    private final VetRepository vetRepository;
     private final VisitMapper visitMapper;
     private final PetRepository petRepository;
 
@@ -63,6 +66,7 @@ public class VisitRestController {
         Pet pet = petRepository.findById(visitDto.getPetId()).orElseThrow();
         requireVisitDateInRange(visitDto.getDate(), pet);
         Visit visit = visitMapper.toVisit(visitDto);
+        visit.setVet(vetRepository.findById(visitDto.getVetId()).orElseThrow());
         visitRepository.save(visit);
         return visit.getId();
     }
@@ -71,8 +75,10 @@ public class VisitRestController {
     public void updateVisit(@PathVariable int visitId, @RequestBody @Validated VisitFieldsDto visitDto) {
         Visit currentVisit = visitRepository.findById(visitId).orElseThrow();
         requireVisitDateInRange(visitDto.getDate(), currentVisit.getPet());
+        Vet vet = vetRepository.findById(visitDto.getVetId()).orElseThrow();
         currentVisit.setDate(visitDto.getDate());
         currentVisit.setDescription(visitDto.getDescription());
+        currentVisit.setVet(vet);
         visitRepository.save(currentVisit);
     }
 
